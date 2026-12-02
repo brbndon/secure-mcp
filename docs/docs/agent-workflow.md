@@ -18,11 +18,13 @@ generation, no bypass guidance, no using discovered secrets.
 
 ## The orchestration lives in one place
 
-The full multi-phase workflow — preflight routing, goal/TODO, dispositions,
-progressive pack loading, and hardening mode — is the master skill at
-`.agents/skills/secure-mcp/SKILL.md`. That file is the single source of truth;
-this page is a human-readable summary, not a second playbook. On every call,
-the live MCP tool inventory and input schemas win over any committed doc.
+The review workflow — scope and evidence, SQLite and local-storage checks,
+other local trust boundaries, optional tool use, and confirmation/handoff — is
+the master skill at `.agents/skills/secure-mcp/SKILL.md`. That file is the
+single source of truth; this page is a human-readable summary, not a second
+playbook. The skill targets local-first iOS, macOS, and Expo/React Native apps;
+the tools are optional assistance. On every call, the live MCP tool inventory
+and input schemas win over any committed doc.
 
 ## Sequence at a glance
 
@@ -37,7 +39,7 @@ Phase 3  check_authentication
          analyze_injection_risks
          review_secrets              → category candidate artifacts
          run_local_scanners          → optional, default off
-Phase 4  Manual / sub-agent data-flow → confirm candidates, assign dispositions
+Phase 4  Manual data-flow            → confirm candidates against source, control, and sink
 Phase 5  produce_findings            → prioritized remediation report
 ```
 
@@ -49,10 +51,9 @@ and `detail=summary` (fair sampling across packs). Use `full` or a higher
 ## Working defensively
 
 - **Candidates are not findings.** Open each cited file and trace source →
-  control → sink before confirming. Assign a disposition
-  (`reportable`, `deferred`, `needs_review`, `suppressed`, `accepted_risk`,
-  `not_applicable`, `fixed`) with a reason and evidence; closed dispositions
-  stay out of open risk and `remediation_priority`.
+  control → sink before confirming. Separate confirmed findings, unresolved
+  questions, and dismissed candidates. Tools still accept an optional
+  `disposition_baseline` for callers that track dispositions across runs.
 - **Coverage is honest.** An empty `findings` array means no candidate was
   observed in the reviewed files only when `coverage.not_observed_means` is
   `no_candidate_in_files_reviewed`. Partial or truncated coverage must be

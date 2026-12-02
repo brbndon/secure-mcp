@@ -11,9 +11,9 @@ offensive bypass guidance, no using discovered credentials against systems.
 
 The single source of truth for the multi-phase orchestration is the master
 skill at `.agents/skills/secure-mcp/SKILL.md`. Read and follow it exactly:
-preflight routing, goal/TODO, the five review phases, dispositions, and
-hardening mode all live there. This file is only a pointer — do not re-derive a
-second playbook here.
+scope and evidence rules, SQLite and local-storage checks, optional tool use,
+and confirmation/handoff all live there. This file is only a pointer — do not
+re-derive a second playbook here.
 
 ## Tool map
 
