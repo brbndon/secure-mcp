@@ -211,6 +211,142 @@ describe("bounded coverage accounting", () => {
     assert.ok(JSON.stringify(data).length < CHARACTER_LIMIT);
   });
 
+  it("keeps the longest findings prefix that fits and reports how to page for the rest", () => {
+    const severities = ["critical", "high", "medium", "low"] as const;
+    const findings = Array.from({ length: 60 }, (_, i) => ({
+      id: `F-${i}`,
+      severity: severities[Math.floor(i / 15)],
+      title: "x".repeat(80),
+      evidence: "y".repeat(120),
+    }));
+    const limit = 6_000;
+    const { data, truncated } = boundStructuredPayload(
+      { ok: true, summary: "paged", findings, findings_total: 70, findings_offset: 10 },
+      limit,
+    );
+    const out = data as {
+      findings: unknown[];
+      findings_page: {
+        offset: number;
+        returned: number;
+        total: number;
+        omitted: number;
+        next_offset: number | null;
+        omitted_by_severity: Record<string, number>;
+        next_step: string;
+      };
+    };
+    assert.equal(truncated, true);
+    assert.ok(JSON.stringify(data).length <= limit);
+    const page = out.findings_page;
+    assert.equal(page.returned, out.findings.length);
+    assert.equal(page.offset, 10);
+    assert.equal(page.total, 70);
+    assert.equal(page.next_offset, 10 + page.returned);
+    assert.equal(page.omitted, 70 - page.next_offset);
+    assert.match(page.next_step, new RegExp(`findings_offset=${page.next_offset}\\b`));
+    // Greedy fit, not halving: one more finding would have exceeded the budget.
+    const oneMore = { ...out, findings: findings.slice(0, page.returned + 1) };
+    assert.ok(JSON.stringify(oneMore).length > limit - 400);
+    assert.ok(page.returned > findings.length / 4, "must keep more than blind halving would");
+    // Omitted findings are the lower-severity tail (input order is severity-sorted).
+    assert.equal(
+      Object.values(page.omitted_by_severity).reduce((n, c) => n + c, 0),
+      findings.length - page.returned,
+    );
+    assert.equal(page.omitted_by_severity.critical, undefined);
+  });
+
+  it("does not advertise paging for payloads from tools without findings_offset", () => {
+    const findings = Array.from({ length: 100 }, (_, i) => ({
+      id: `F-${i}`,
+      severity: "low",
+      title: "x".repeat(80),
+      evidence: "y".repeat(120),
+    }));
+    const { data, truncated } = boundStructuredPayload(
+      { ok: true, summary: "no paging", findings },
+      6_000,
+    );
+    assert.equal(truncated, true);
+    const out = data as { findings: unknown[]; findings_page?: unknown };
+    assert.equal(out.findings_page, undefined);
+    assert.ok(out.findings.length < findings.length);
+    assert.ok(JSON.stringify(data).length <= 6_000);
+  });
+
+  it("tells the agent to repeat the other arguments when paging", () => {
+    const findings = Array.from({ length: 50 }, (_, i) => ({
+      id: `F-${i}`,
+      severity: "low",
+      title: "x".repeat(80),
+      evidence: "y".repeat(120),
+    }));
+    const { data } = boundStructuredPayload(
+      { ok: true, findings, findings_total: 50, findings_offset: 0 },
+      5_000,
+    );
+    const page = (data as { findings_page: { next_step: string } }).findings_page;
+    assert.match(page.next_step, /same other arguments/);
+  });
+
+  it("keeps findings_total in the last-resort envelope when no finding fits", () => {
+    const findings = [
+      { id: "F-0", severity: "high", evidence: "z".repeat(30_000) },
+      { id: "F-1", severity: "low", evidence: "ok" },
+    ];
+    const { data, truncated } = boundStructuredPayload(
+      { ok: true, summary: "big", findings, findings_total: 6, findings_offset: 2 },
+      4_000,
+    );
+    const out = data as Record<string, unknown> & { notes?: string[] };
+    assert.equal(truncated, true);
+    assert.equal(out.findings, undefined);
+    assert.equal(out.findings_total, 6);
+    assert.equal(out.findings_offset, 2);
+    assert.ok(out.notes?.some((n) => /findings_total/.test(n)));
+    assert.ok(JSON.stringify(data).length <= 4_000);
+  });
+
+  it("shrinks large coverage bulk before it trims any findings", () => {
+    const findings = Array.from({ length: 10 }, (_, i) => ({
+      id: `F-${i}`,
+      severity: "medium",
+      title: "x".repeat(60),
+      evidence: "y".repeat(100),
+    }));
+    const paths = Array.from(
+      { length: 400 },
+      (_, i) => `Sources/Module${i}/Deeply/Nested/Directory/File${i}.swift`,
+    );
+    const { data, truncated } = boundStructuredPayload(
+      {
+        ok: true,
+        summary: "big coverage",
+        findings,
+        findings_total: 10,
+        findings_offset: 0,
+        files_reviewed: paths,
+        coverage: { included_paths: paths, files_reviewed: paths, truncation: { truncated: false, reasons: [] } },
+      },
+      9_000,
+    );
+    const out = data as { findings: unknown[]; files_reviewed: unknown[] };
+    assert.equal(truncated, true);
+    assert.equal(out.findings.length, 10, "bulk shrinks before any finding is cut");
+    assert.ok(out.files_reviewed.length < paths.length);
+    assert.ok(JSON.stringify(data).length <= 9_000);
+  });
+
+  it("leaves findings unpaged when the payload fits", () => {
+    const { data, truncated } = boundStructuredPayload(
+      { ok: true, findings: [{ id: "F-1", severity: "low" }] },
+      5_000,
+    );
+    assert.equal(truncated, false);
+    assert.equal((data as { findings_page?: unknown }).findings_page, undefined);
+  });
+
   it("gracefully shrinks architecture-scale arrays instead of hard-stubbing", () => {
     const limit = 8_000;
     const longPath = (i: number) =>

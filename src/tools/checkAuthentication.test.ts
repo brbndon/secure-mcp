@@ -431,6 +431,42 @@ describe("object-level authorization candidates", () => {
     );
   });
 
+  it("orders findings by severity and pages with findings_offset", async () => {
+    await withNextHandler(
+      `export async function GET(_req: Request, { params }: { params: { id: string } }) {
+  const { id } = params;
+  return Response.json({ id, owned: true });
+}
+`,
+      async (client, root) => {
+        const base = { project_root: root, stack: "nextjs", response_format: "json" };
+        const first = (
+          await client.callTool({ name: "secure_mcp_check_authentication", arguments: base })
+        ).structuredContent as {
+          findings: Array<{ severity: string }>;
+          findings_total: number;
+          findings_offset: number;
+        };
+        const rank = ["info", "low", "medium", "high", "critical"];
+        const ranks = first.findings.map((f) => rank.indexOf(f.severity));
+        assert.deepEqual(ranks, [...ranks].sort((a, b) => b - a));
+        assert.equal(first.findings_offset, 0);
+        assert.equal(first.findings_total, first.findings.length);
+        assert.ok(first.findings_total >= 1);
+
+        const past = (
+          await client.callTool({
+            name: "secure_mcp_check_authentication",
+            arguments: { ...base, findings_offset: first.findings_total + 5 },
+          })
+        ).structuredContent as { findings: unknown[]; findings_total: number; findings_page?: unknown };
+        assert.equal(past.findings.length, 0);
+        assert.equal(past.findings_total, first.findings_total);
+        assert.equal(past.findings_page, undefined);
+      },
+    );
+  });
+
   it("does not emit an IDOR candidate when an owner predicate is present", async () => {
     await withNextHandler(
       `export async function GET(_req: Request, { params }: { params: { id: string } }) {

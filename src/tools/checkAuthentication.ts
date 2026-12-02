@@ -27,12 +27,12 @@ import {
   redactedSecretPaths,
 } from "../lib/redact.js";
 import { renderMarkdownDocument } from "../lib/markdown.js";
-import type { Finding, ProjectProfile, StackFocus } from "../lib/types.js";
+import { SEVERITY_ORDER, type Finding, type ProjectProfile, type StackFocus } from "../lib/types.js";
 import {
   applyDispositionBaseline,
   buildFinding,
   createFindingIdFactory,
-  ProjectRootInput,
+  FindingToolInput,
 } from "../knowledge/findings-schema.js";
 import { NEXTJS_AUTH_FILE_HINTS } from "../knowledge/nextjs.js";
 import {
@@ -49,7 +49,7 @@ import {
 } from "../knowledge/packs/registry.js";
 import { SWIFT_AUTH_PATTERNS } from "../knowledge/swift.js";
 
-const InputSchema = ProjectRootInput;
+const InputSchema = FindingToolInput;
 type Input = z.infer<typeof InputSchema>;
 
 const AUTH_NAME_RE =
@@ -377,7 +377,7 @@ export const AUTH_PATTERNS: AuthPattern[] = [
 
 const TOOL_DESCRIPTION = `Defensive secure-code-review tool: identify potential authentication and authorization weaknesses so the development team can harden access control.
 
-Args: project_root, stack?, max_files?, focus_paths?, response_format.
+Args: project_root, stack?, max_files?, focus_paths?, findings_offset?, response_format.
 
 Returns: findings[] (shared Finding schema), applied_pack_ids (packs whose detectors evaluated content), knowledge_pack_traceability.consulted_pack_ids (routed authn/authz packs), files_reviewed, notes.
 
@@ -718,15 +718,22 @@ export function registerCheckAuthentication(
 
         const consulted_pack_ids = authPackIdsForProfile(profile, params.stack);
         const applied_pack_ids = appliedAuthPackIds([...detectorFamiliesRun]);
+        // Severity-first, stable: pages (findings_offset) slice this list, so the
+        // most urgent findings must come first and the order must be deterministic.
+        findings.sort((a, b) => SEVERITY_ORDER[b.severity] - SEVERITY_ORDER[a.severity]);
         const baselined = applyDispositionBaseline(findings, params.disposition_baseline);
         const finalizedCoverage = coverageSession.finish(baselined);
         const safeFindings = redactFindings(baselined);
+        const findingsOffset = params.findings_offset ?? 0;
+        const pagedFindings = safeFindings.slice(findingsOffset);
 
         const data = {
           ok: true as const,
           project_root: root,
           summary: `Authentication review: ${safeFindings.length} potential weakness(es) across ${filesReviewed.length} file(s)${finalizedCoverage.scan_status !== "complete" ? " (coverage is partial or truncated)" : ""}. Classify, confirm, and remediate — do not generate exploits.`,
-          findings: safeFindings,
+          findings: pagedFindings,
+          findings_total: safeFindings.length,
+          findings_offset: findingsOffset,
           files_reviewed: redactedSecretPaths(filesReviewed),
           truncated: finalizedCoverage.truncation.truncated,
           coverage: redactCoverageReport(finalizedCoverage),
@@ -750,7 +757,7 @@ export function registerCheckAuthentication(
         const md = renderMarkdownDocument({
           title: "Authentication review (remediation focused)",
           summary: data.summary,
-          findings: safeFindings,
+          findings: pagedFindings,
           findingOptions: { detail: "compact", headingLevel: 2 },
         });
 

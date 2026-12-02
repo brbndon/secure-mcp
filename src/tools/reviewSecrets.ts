@@ -27,7 +27,7 @@ import {
   applyDispositionBaseline,
   buildFinding,
   createFindingIdFactory,
-  ProjectRootInput,
+  FindingToolInput,
 } from "../knowledge/findings-schema.js";
 import { SECRET_PATTERNS } from "../knowledge/common.js";
 import { NEXTJS_PATTERNS } from "../knowledge/nextjs.js";
@@ -37,7 +37,7 @@ import {
   type PackId,
 } from "../knowledge/packs/registry.js";
 
-const InputSchema = ProjectRootInput;
+const InputSchema = FindingToolInput;
 type Input = z.infer<typeof InputSchema>;
 
 /**
@@ -130,7 +130,7 @@ export function classifySecretPatternMatch(
 
 const TOOL_DESCRIPTION = `Defensive secure-code-review tool: identify potential hardcoded secrets and unsafe secret handling so the development team can rotate credentials and harden configuration.
 
-Args: project_root, stack?, max_files?, focus_paths?, response_format.
+Args: project_root, stack?, max_files?, focus_paths?, findings_offset?, response_format.
 
 Returns: findings[] (category secrets, remediation fields; evidence redacted), env_related_files, truncated, applied_pack_ids (packs whose detectors evaluated content), knowledge_pack_traceability.consulted_pack_ids (routed secrets packs).
 
@@ -412,6 +412,8 @@ export function registerReviewSecrets(
         const baselined = applyDispositionBaseline(findings, params.disposition_baseline);
         const finalizedCoverage = finishCoverage(baselined);
         const safeFindings = redactFindings(baselined);
+        const findingsOffset = params.findings_offset ?? 0;
+        const pagedFindings = safeFindings.slice(findingsOffset);
 
         const consulted_pack_ids = secretsPackIdsForStack(params.stack, detectedStacks);
         const applied_pack_ids = appliedSecretsPackIds([...detectorFamiliesRun]);
@@ -429,7 +431,9 @@ export function registerReviewSecrets(
           ok: true as const,
           project_root: root,
           summary: `Secrets review: ${safeFindings.length} potential issue(s) across ${filesScanned.length} file(s)${finalizedCoverage.scan_status !== "complete" ? " (coverage is partial or truncated)" : ""}. Rotate confirmed live secrets; remediate storage — do not misuse credentials.`,
-          findings: safeFindings,
+          findings: pagedFindings,
+          findings_total: safeFindings.length,
+          findings_offset: findingsOffset,
           files_reviewed: redactedSecretPaths(filesScanned),
           env_related_files: envish.map((f) => redactedSecretPath(f.relativePath)),
           truncated: finalizedCoverage.truncation.truncated,
@@ -454,7 +458,7 @@ export function registerReviewSecrets(
         const md = renderMarkdownDocument({
           title: "Secrets review (remediation focused)",
           summary: data.summary,
-          findings: safeFindings.slice(0, 40),
+          findings: pagedFindings.slice(0, 40),
           findingOptions: { detail: "compact", headingLevel: 3 },
         });
 

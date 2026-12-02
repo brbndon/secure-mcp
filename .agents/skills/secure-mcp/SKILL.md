@@ -42,7 +42,7 @@ Discover live tools and schemas, including through the host integration router. 
 
 1. Use secure_mcp_list_project_structure for bounded inventory, then secure_mcp_analyze_architecture for relevant surfaces and coverage gaps.
 2. Load only relevant secure_mcp_get_knowledge_pack summaries. Use evidence-based supported stack hints: Swift for Swift, Expo for an Expo app, not a dev-only Expo dependency. Route differing packages separately.
-3. Use secure_mcp_review_secrets, secure_mcp_analyze_injection_risks, and secure_mcp_check_authentication for applicable surfaces, including native storage/access controls when supported. Preserve coverage, exclusions, caps, and truncation; follow up on partial high-value paths before claiming them reviewed.
+3. Use secure_mcp_review_secrets, secure_mcp_analyze_injection_risks, and secure_mcp_check_authentication for applicable surfaces, including native storage/access controls when supported. Preserve coverage, exclusions, caps, and truncation; follow up on partial high-value paths before claiming them reviewed. If a result reports `findings_page.next_offset`, read the next page with `findings_offset`; the review is not complete until every page is read.
 4. Confirm candidates manually. Use secure_mcp_produce_findings only when useful and its live schema is satisfied; no mandatory SARIF or cross-run disposition store.
 
 Tools are heuristic assistance. If missing, unauthorized for the root, unsupported for a surface, or unavailable mid-review, continue useful manual inspection in scope and state the limitation. Never label manual review an MCP scan. Do not install scanners or transmit local code/data to another service without authorization.

@@ -66,7 +66,7 @@ An empty allowlist does not stop knowledge-only tools from starting, but every f
 - Path traversal rejection (`resolveSafePath`)
 - Default ignores (`node_modules`, `.git`, `dist`, `.next`, `Pods`, …)
 - Caps: max files, max depth, max bytes per file
-- Response truncation (`CHARACTER_LIMIT`)
+- Response truncation (`CHARACTER_LIMIT`), with greedy findings paging (`findings_offset` / `findings_page`) so size-limited results can be read in full
 
 ## Findings contract
 

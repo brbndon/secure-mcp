@@ -240,6 +240,40 @@ describe("injection scan matrix", () => {
     });
   });
 
+  it("pages a size-limited findings list with non-overlapping findings_offset slices", async () => {
+    await withTempTree(async (root) => {
+      for (let i = 0; i < 40; i++) {
+        await fs.writeFile(
+          path.join(root, `Shell${String(i).padStart(2, "0")}.swift`),
+          "import Foundation\nlet task = Process()\n",
+          "utf8",
+        );
+      }
+      const seen: string[] = [];
+      let offset = 0;
+      let pages = 0;
+      let total = 0;
+      for (; pages < 10; pages++) {
+        const data = await runInjectionScan(
+          root,
+          offset > 0 ? { findings_offset: offset } : {},
+        );
+        const findings = data.findings as Array<{ id: string }>;
+        seen.push(...findings.map((f) => f.id));
+        total = data.findings_total as number;
+        assert.equal(data.findings_offset, offset);
+        const page = data.findings_page as { next_offset: number | null } | undefined;
+        if (!page || page.next_offset === null) break;
+        assert.equal(page.next_offset, offset + findings.length);
+        offset = page.next_offset;
+      }
+      assert.ok(pages >= 1, "40 findings must not fit one response");
+      assert.equal(total, 40);
+      assert.equal(seen.length, 40, "every finding is delivered exactly once");
+      assert.equal(new Set(seen).size, 40);
+    });
+  });
+
   it("forced swift excludes the TypeScript inventory in a mixed project", async () => {
     await withTempTree(async (root) => {
       await fs.writeFile(

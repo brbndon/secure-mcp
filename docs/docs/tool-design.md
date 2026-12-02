@@ -135,7 +135,7 @@ Success payloads include at least:
 }
 ```
 
-Category tools include `findings: Finding[]`.
+Category tools include `findings: Finding[]`, plus `findings_total` and `findings_offset`. The list is severity-ordered and deterministic. When one response cannot hold every finding (about 25,000 characters), the server shrinks path and coverage bulk first, then keeps the longest prefix of findings that fits and adds `findings_page` (`offset`, `returned`, `total`, `omitted`, `omitted_by_severity`, `next_offset`, `next_step`). Pass `next_offset` back as the optional `findings_offset` input to read the next non-overlapping page. Repeat the same other arguments (`project_root`, `stack`, `max_files`, `focus_paths`, `disposition_baseline`) on every page, since pages are only stable for an unchanged scan. A response with a non-null `findings_page.next_offset` is not a complete review. Only these three tools page; if not even one finding fits, the response keeps `findings_total` and `findings_offset` and omits the list, so narrow `focus_paths` instead.
 
 Read-only inventory and category tools also return `coverage`. It records included paths, excluded/ignored paths with reasons, file/depth/size caps, truncation causes, files actually reviewed, and all candidate dispositions (`reportable`, `needs_review`, `suppressed`, `accepted_risk`, `not_applicable`, `deferred`, `fixed`). `not_observed_means` explicitly distinguishes an empty result within reviewed files from an incomplete scan. In final reports, `reportable` and `deferred` are confirmed open work, `needs_review` is an unconfirmed candidate, and `fixed`/`suppressed`/`accepted_risk`/`not_applicable` remain ledger states excluded from open risk and remediation priority.
 

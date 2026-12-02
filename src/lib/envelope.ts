@@ -254,6 +254,118 @@ function truncateToBudget(text: string, budget: number): string {
   return `${text.slice(0, budget - ENVELOPE_TRUNCATION_MARKER.length)}${ENVELOPE_TRUNCATION_MARKER}`;
 }
 
+/** Passes that shrink non-findings bulk before findings themselves are trimmed. */
+const FINDINGS_PRESERVING_PASSES = 2;
+/** Upper bound on bulk-only halving passes before the generic shrinker takes over. */
+const MAX_BULK_SHRINK_PASSES = 8;
+
+/** One halving pass over the shrinkable arrays; optionally leaves `findings` alone. */
+function shrinkPass(
+  current: Record<string, unknown>,
+  includeFindings: boolean,
+): { next: Record<string, unknown>; shrunk: boolean } {
+  const next: Record<string, unknown> = { ...current };
+  let shrunk = false;
+  for (const key of SHRINKABLE_ARRAY_KEYS) {
+    if (key === "findings" && !includeFindings) continue;
+    const result = halfArrayIfLarge(next[key]);
+    if (result.shrunk) {
+      next[key] = result.value;
+      shrunk = true;
+    }
+  }
+  const coverageResult = shrinkCoverageArrays(next.coverage);
+  if (coverageResult.shrunk) {
+    next.coverage = coverageResult.coverage;
+    shrunk = true;
+  }
+  for (const key of NESTED_PATH_ARRAY_KEYS) {
+    const nested = shrinkNestedPathArrays(next[key]);
+    if (nested.shrunk) {
+      next[key] = nested.items;
+      shrunk = true;
+    }
+  }
+  const surfaceResult = shrinkObjectArrayFields(next.surface, LEGACY_SURFACE_BUCKET_KEYS);
+  if (surfaceResult.shrunk) {
+    next.surface = surfaceResult.value;
+    shrunk = true;
+  }
+  const briefResult = shrinkSecurityBrief(next.security_brief);
+  if (briefResult.shrunk) {
+    next.security_brief = briefResult.brief;
+    shrunk = true;
+  }
+  return { next, shrunk };
+}
+
+/**
+ * Describe the findings a response had to leave out. Pages are non-overlapping
+ * slices of one severity-ordered list: `next_offset` is the `findings_offset` that
+ * resumes exactly where this page stopped, so nothing is dropped silently.
+ */
+function buildFindingsPage(
+  all: readonly unknown[],
+  kept: number,
+  data: Record<string, unknown>,
+): Record<string, unknown> {
+  const offset =
+    typeof data.findings_offset === "number" && data.findings_offset >= 0
+      ? data.findings_offset
+      : 0;
+  const total =
+    typeof data.findings_total === "number" && data.findings_total >= offset + all.length
+      ? data.findings_total
+      : offset + all.length;
+  const omitted = all.slice(kept);
+  const bySeverity: Record<string, number> = {};
+  for (const finding of omitted) {
+    const severity = (finding as { severity?: unknown } | null)?.severity;
+    const key = typeof severity === "string" ? severity : "unknown";
+    bySeverity[key] = (bySeverity[key] ?? 0) + 1;
+  }
+  const nextOffset = offset + kept;
+  const remaining = total - nextOffset;
+  return {
+    offset,
+    returned: kept,
+    total,
+    omitted: remaining,
+    omitted_by_severity: bySeverity,
+    next_offset: remaining > 0 ? nextOffset : null,
+    next_step:
+      remaining > 0
+        ? `Response size limit reached: ${remaining} lower-priority finding(s) were left out. Call again with findings_offset=${nextOffset} and the same other arguments (project_root, stack, max_files, focus_paths, disposition_baseline) to read them. Do not treat this review as complete until every page is read.`
+        : "All findings fit in this response.",
+  };
+}
+
+/**
+ * Keep the longest prefix of `findings` that fits the budget (binary search),
+ * attaching findings_page. Returns undefined when not even one finding fits, so
+ * the generic shrinker can take over.
+ */
+function fitFindingsPrefix(
+  current: Record<string, unknown>,
+  limit: number,
+): Record<string, unknown> | undefined {
+  const all = current.findings as unknown[];
+  const attempt = (kept: number): Record<string, unknown> => ({
+    ...current,
+    findings: all.slice(0, kept),
+    findings_page: buildFindingsPage(all, kept, current),
+  });
+  if (JSON.stringify(attempt(1)).length > limit) return undefined;
+  let low = 1;
+  let high = all.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (JSON.stringify(attempt(mid)).length <= limit) low = mid;
+    else high = mid - 1;
+  }
+  return attempt(low);
+}
+
 /**
  * Shrink large array fields until JSON stays under the character budget.
  * Ensures structuredContent is bounded, not only the text channel.
@@ -272,43 +384,46 @@ export function boundStructuredPayload<T extends object>(
   truncated = true;
   current = markResponseSizeTruncation(current as T);
 
+  // Findings are the payload's point, so shrink everything else first and then
+  // keep the largest prefix of findings that fits (see fitFindingsPrefix). The
+  // caller learns what was left out and how to page for it via findings_page.
+  const findingsArray = (current as { findings?: unknown }).findings;
+  // Only tools that accept `findings_offset` publish findings_total; for any
+  // other payload there is no way to resume, so it keeps plain halving instead
+  // of advertising a page it cannot serve.
+  const pageable = typeof (current as { findings_total?: unknown }).findings_total === "number";
+  if (pageable && Array.isArray(findingsArray) && findingsArray.length > 1) {
+    // Shrink bulk (coverage/path arrays) first, never findings. After the first
+    // FINDINGS_PRESERVING_PASSES, try the longest findings prefix each pass so
+    // bulk is not squeezed further than needed; keep shrinking bulk only while
+    // not even one finding fits.
+    for (let pass = 0; pass <= MAX_BULK_SHRINK_PASSES; pass++) {
+      if (JSON.stringify(current).length <= limit) break;
+      if (pass >= FINDINGS_PRESERVING_PASSES) {
+        const fitted = fitFindingsPrefix(current as Record<string, unknown>, limit);
+        if (fitted) {
+          current = fitted;
+          break;
+        }
+      }
+      if (pass === MAX_BULK_SHRINK_PASSES) break;
+      const result = shrinkPass(current as Record<string, unknown>, false);
+      if (!result.shrunk) {
+        const fitted = fitFindingsPrefix(current as Record<string, unknown>, limit);
+        if (fitted) current = fitted;
+        break;
+      }
+      current = result.next;
+    }
+  }
+
   // Progressively cut shrinkable arrays (halve each pass), including nested coverage.
   for (let pass = 0; pass < 8; pass++) {
     encoded = JSON.stringify(current);
     if (encoded.length <= limit) break;
-    const next: Record<string, unknown> = { ...(current as Record<string, unknown>) };
-    let shrunk = false;
-    for (const key of SHRINKABLE_ARRAY_KEYS) {
-      const result = halfArrayIfLarge(next[key]);
-      if (result.shrunk) {
-        next[key] = result.value;
-        shrunk = true;
-      }
-    }
-    const coverageResult = shrinkCoverageArrays(next.coverage);
-    if (coverageResult.shrunk) {
-      next.coverage = coverageResult.coverage;
-      shrunk = true;
-    }
-    for (const key of NESTED_PATH_ARRAY_KEYS) {
-      const nested = shrinkNestedPathArrays(next[key]);
-      if (nested.shrunk) {
-        next[key] = nested.items;
-        shrunk = true;
-      }
-    }
-    const surfaceResult = shrinkObjectArrayFields(next.surface, LEGACY_SURFACE_BUCKET_KEYS);
-    if (surfaceResult.shrunk) {
-      next.surface = surfaceResult.value;
-      shrunk = true;
-    }
-    const briefResult = shrinkSecurityBrief(next.security_brief);
-    if (briefResult.shrunk) {
-      next.security_brief = briefResult.brief;
-      shrunk = true;
-    }
-    if (!shrunk) break;
-    current = next;
+    const result = shrinkPass(current as Record<string, unknown>, true);
+    if (!result.shrunk) break;
+    current = result.next;
   }
 
   encoded = JSON.stringify(current);
@@ -331,9 +446,20 @@ export function boundStructuredPayload<T extends object>(
           ? truncateToBudget(base.summary, MAX_ENVELOPE_SUMMARY_CHARS)
           : "Response truncated to stay within the MCP character budget.",
       truncated: true,
+      ...(typeof base.findings_total === "number"
+        ? {
+            findings_total: base.findings_total,
+            findings_offset: typeof base.findings_offset === "number" ? base.findings_offset : 0,
+          }
+        : {}),
       notes: [
         "structuredContent was reduced because the full payload exceeded CHARACTER_LIMIT.",
         "Narrow project_root, lower max_files, or request a more focused tool.",
+        ...(typeof base.findings_total === "number"
+          ? [
+              "No findings fit this response, so none are listed. findings_total is the number that exist; re-run with focus_paths on a smaller area to read them.",
+            ]
+          : []),
       ],
       ...(coverageStub ? { coverage: coverageStub } : {}),
     });

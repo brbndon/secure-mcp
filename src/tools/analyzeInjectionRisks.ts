@@ -33,7 +33,7 @@ import {
   applyDispositionBaseline,
   buildFinding,
   createFindingIdFactory,
-  ProjectRootInput,
+  FindingToolInput,
 } from "../knowledge/findings-schema.js";
 import { INJECTION_PATTERNS } from "../knowledge/common.js";
 import { NEXTJS_PATTERNS } from "../knowledge/nextjs.js";
@@ -44,12 +44,12 @@ import {
 } from "../knowledge/swift.js";
 import { uniquePackIds, type PackId } from "../knowledge/packs/registry.js";
 
-const InputSchema = ProjectRootInput;
+const InputSchema = FindingToolInput;
 type Input = z.infer<typeof InputSchema>;
 
 const TOOL_DESCRIPTION = `Defensive secure-code-review tool: identify potential injection-class weaknesses so the development team can harden the codebase.
 
-Args: project_root, stack?, max_files?, focus_paths?, response_format.
+Args: project_root, stack?, max_files?, focus_paths?, findings_offset?, response_format.
 
 Returns: findings[] using the shared Finding schema (evidence → classification → impact_if_unremediated → remediation → residual_risk → verification_suggestion), files_scanned_count, truncated, applied_pack_ids.
 
@@ -419,13 +419,17 @@ export function registerAnalyzeInjectionRisks(
         const baselined = applyDispositionBaseline(findings, params.disposition_baseline);
         const finalizedCoverage = finishCoverage(baselined);
         const safeFindings = redactFindings(baselined);
+        const findingsOffset = params.findings_offset ?? 0;
+        const pagedFindings = safeFindings.slice(findingsOffset);
         const appliedPackIds = appliedInjectionPackIds([...detectorFamiliesRun]);
 
         const data = {
           ok: true as const,
           project_root: root,
           summary: `Injection-risk review: ${safeFindings.length} potential weakness(es) in ${filesScanned.length} file(s)${finalizedCoverage.scan_status !== "complete" ? " (coverage is partial or truncated)" : ""}. Classify, confirm evidence, and remediate — do not generate exploits.`,
-          findings: safeFindings,
+          findings: pagedFindings,
+          findings_total: safeFindings.length,
+          findings_offset: findingsOffset,
           files_scanned_count: filesScanned.length,
           files_reviewed: redactedSecretPaths(filesScanned),
           truncated: finalizedCoverage.truncation.truncated,
@@ -450,7 +454,7 @@ export function registerAnalyzeInjectionRisks(
         const md = renderMarkdownDocument({
           title: "Injection-risk review (remediation focused)",
           summary: data.summary,
-          findings: safeFindings.slice(0, 50),
+          findings: pagedFindings.slice(0, 50),
           findingOptions: { detail: "compact", headingLevel: 3 },
         });
 

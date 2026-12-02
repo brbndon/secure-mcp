@@ -433,6 +433,24 @@ export const ProjectRootInput = z
   })
   .strict();
 
+/**
+ * Input for tools that return a Finding list. `findings_offset` pages through a
+ * severity-ordered list when one response cannot hold every finding: each page
+ * is a non-overlapping slice, and a size-limited response reports the exact
+ * offset to resume from (`findings_page.next_offset`).
+ */
+export const FindingToolInput = ProjectRootInput.extend({
+  findings_offset: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_FINDINGS * 20)
+    .optional()
+    .describe(
+      "Optional zero-based offset into the severity-ordered findings list. Use the findings_page.next_offset from a size-limited response to read the next page. The scan is deterministic, so pages do not overlap.",
+    ),
+});
+
 /** Helper to create sequential finding IDs. */
 export function createFindingIdFactory(prefix: string): () => string {
   let n = 0;
