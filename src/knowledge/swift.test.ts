@@ -98,6 +98,7 @@ describe("Swift fixture hits and non-hits", () => {
     assert.ok(profile.likelyStacks.includes("swift"));
     const packs = recommendPackIds(["swift"], profile);
     assert.ok(packs.includes("swift-ios"));
+    assert.ok(packs.includes("swift-storage"));
     assert.ok(!packs.includes("web-next"));
   });
 
@@ -183,5 +184,61 @@ func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationCh
       'let api = "http://api.internal.example.net/v1/session"',
     );
     assert.ok(real.includes("SWIFT-HTTP-URL"));
+  });
+});
+
+describe("Swift local-storage detectors", () => {
+  const storageIds = [
+    "SWIFT-SQL-INTERPOLATION",
+    "SWIFT-NSPREDICATE-INTERPOLATION",
+    "SWIFT-DB-HARDCODED-KEY",
+    "SWIFT-FILE-PROTECTION-NONE",
+    "SWIFT-DB-IN-CACHES-OR-TEMP",
+    "SWIFT-DB-RAW-FILE-COPY",
+  ];
+  const allPatterns = [
+    ...SWIFT_INJECTION_PATTERNS,
+    ...SWIFT_SECRETS_PATTERNS,
+    ...SWIFT_CONFIG_PATTERNS,
+  ];
+
+  it("fires every storage detector on StorageBits.swift", async () => {
+    const content = await fs.readFile(
+      path.join(tinySwift, "Sources/DemoApp/StorageBits.swift"),
+      "utf8",
+    );
+    const hits = matchIds(allPatterns, content);
+    for (const id of storageIds) {
+      assert.ok(hits.includes(id), `expected ${id} to fire on StorageBits.swift`);
+    }
+  });
+
+  it("stays quiet on bound values, SQL literals, and typed predicates in SafeBits.swift", async () => {
+    const content = await fs.readFile(
+      path.join(tinySwift, "Sources/DemoApp/SafeBits.swift"),
+      "utf8",
+    );
+    const hits = matchIds(allPatterns, content);
+    for (const id of storageIds) {
+      assert.ok(!hits.includes(id), `${id} must not fire on SafeBits.swift`);
+    }
+  });
+
+  it("separates SQL strings from UI text and honors GRDB literal interpolation", () => {
+    const sql = SWIFT_INJECTION_PATTERNS.find((p) => p.id === "SWIFT-SQL-INTERPOLATION");
+    assert.ok(sql);
+    const fires = (src: string) => matchIds([sql], src).length > 0;
+    assert.equal(fires('let q = "SELECT * FROM notes WHERE id = \\(id)"'), true);
+    assert.equal(fires('try db.execute(sql: "UPDATE \\(table) SET a = 1")'), true);
+    assert.equal(fires('let t = Text("Select \\(count) items from list")'), false);
+    assert.equal(fires('try db.execute(literal: "DELETE FROM notes WHERE id = \\(id)")'), false);
+    assert.equal(fires('let q = "SELECT * FROM notes WHERE id = ?"'), false);
+  });
+
+  it("does not flag passphrases supplied by a variable", () => {
+    const key = SWIFT_SECRETS_PATTERNS.find((p) => p.id === "SWIFT-DB-HARDCODED-KEY");
+    assert.ok(key);
+    assert.equal(matchIds([key], "try db.usePassphrase(passphrase)").length, 0);
+    assert.equal(matchIds([key], 'try db.usePassphrase("literal-pass")').length, 1);
   });
 });

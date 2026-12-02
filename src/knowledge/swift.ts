@@ -155,6 +155,37 @@ export const SWIFT_INJECTION_PATTERNS: SwiftPattern[] = [
     impact_if_unremediated:
       "Untrusted input reaching evaluateJavaScript can execute attacker-controlled script in the WebView origin.",
   },
+  {
+    id: "SWIFT-SQL-INTERPOLATION",
+    title: "SQL string built with interpolation",
+    // A string literal that interpolates a value and has SQL statement shape.
+    // Up to 48 leading characters stay in the match so the filter can see the
+    // call (GRDB `literal:` and `SQL(` interpolate as bound values, so they pass).
+    regex:
+      /[^\n"]{0,48}"(?=[^"\n]*\\\()[^"\n]*\b(?:SELECT\b[^"\n]*\bFROM|INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE\s+\S+\s+SET|DELETE\s+FROM|DROP\s+TABLE|ALTER\s+TABLE|ORDER\s+BY|PRAGMA\s+\w+)\b/g,
+    severity: "high",
+    confidence: "medium",
+    category: "injection-risk",
+    cwe: "CWE-89",
+    recommendation:
+      "Bind values (sqlite3_bind_*, GRDB arguments, or SQL literals) and map table, column, and sort choices through fixed allowlists instead of interpolating them.",
+    impact_if_unremediated:
+      "Untrusted text interpolated into SQL can change the query and expose or corrupt data in the local store.",
+    filter: (match) => !/\bliteral\s*:|\bSQL\s*\(|#sql\b/.test(match),
+  },
+  {
+    id: "SWIFT-NSPREDICATE-INTERPOLATION",
+    title: "NSPredicate format built with interpolation",
+    regex: /NSPredicate\s*\(\s*format\s*:\s*"[^"\n]*\\\(/g,
+    severity: "medium",
+    confidence: "medium",
+    category: "injection-risk",
+    cwe: "CWE-943",
+    recommendation:
+      "Pass values as NSPredicate arguments (%@ / %K) or use typed #Predicate captures instead of interpolating them into the format string.",
+    impact_if_unremediated:
+      "Untrusted text spliced into a predicate can change which stored records are fetched, changed, or deleted.",
+  },
 ];
 
 /** Secret logging / pasteboard / hardcoded — consumed by review_secrets.
@@ -200,6 +231,21 @@ export const SWIFT_SECRETS_PATTERNS: SwiftPattern[] = [
       "Do not place credentials on the general pasteboard; use a local-only pasteboard and clear promptly if clipboard is required.",
     impact_if_unremediated:
       "Other apps may read general pasteboard contents containing credentials.",
+  },
+  {
+    id: "SWIFT-DB-HARDCODED-KEY",
+    title: "Hardcoded database encryption passphrase",
+    regex:
+      /\b(?:usePassphrase|sqlite3_key(?:_v2)?)\s*\([^)\n]*"[^"\n]{4,}"|PRAGMA\s+(?:re)?key\s*=\s*['"][^'"\n]{4,}['"]/gi,
+    severity: "high",
+    confidence: "medium",
+    category: "secrets",
+    cwe: "CWE-321",
+    recommendation:
+      "Generate a random key at first launch, store it in Keychain with an accessibility class that fits the app's background needs, and remove the literal from source.",
+    impact_if_unremediated:
+      "A passphrase embedded in the binary or source can be recovered, which defeats the database encryption.",
+    filter: (match) => !/\\\(/.test(match),
   },
 ];
 
@@ -258,6 +304,48 @@ export const SWIFT_CONFIG_PATTERNS: SwiftPattern[] = [
       }
       return true;
     },
+  },
+  {
+    id: "SWIFT-FILE-PROTECTION-NONE",
+    title: "File protection explicitly disabled",
+    regex:
+      /\bNSFileProtectionNone\b|\.noFileProtection\b|FileProtectionType\.none\b|\bprotectionLevel\s*:\s*\.none\b/g,
+    severity: "medium",
+    confidence: "high",
+    category: "configuration",
+    cwe: "CWE-311",
+    recommendation:
+      "Use the strictest protection class the app's background and extension access allows, and apply it to the whole database directory including WAL and journal files.",
+    impact_if_unremediated:
+      "Files written with no data protection stay readable on a locked device.",
+  },
+  {
+    id: "SWIFT-DB-IN-CACHES-OR-TEMP",
+    title: "Database file located in Caches or temporary directory",
+    regex:
+      /(?:cachesDirectory|temporaryDirectory|NSTemporaryDirectory\s*\(\))[\s\S]{0,160}?\.(?:sqlite3?|db|store)\b/g,
+    severity: "low",
+    confidence: "low",
+    category: "configuration",
+    cwe: "CWE-459",
+    recommendation:
+      "Keep persistent user data in Application Support (or an app-group container) with an explicit protection class; use Caches or temporary directories only for regenerable data and delete temporary exports.",
+    impact_if_unremediated:
+      "The system may purge Caches and temporary files, and lingering copies of database contents can outlive their intended lifetime.",
+  },
+  {
+    id: "SWIFT-DB-RAW-FILE-COPY",
+    title: "Database file copied, moved, or deleted directly",
+    regex:
+      /\b(?:copyItem|moveItem|removeItem|replaceItemAt)\s*\([^\n]{0,160}(?:\.sqlite3?\b|\.db\b|-wal\b|-shm\b|-journal\b|\b\w*(?:database|sqlite|dbURL|dbPath|storeURL)\w*\b)/gi,
+    severity: "medium",
+    confidence: "low",
+    category: "configuration",
+    cwe: "CWE-664",
+    recommendation:
+      "Snapshot with SQLite's backup API or VACUUM INTO, close connections before replacing a store, and handle sidecar files as part of the store rather than deleting them.",
+    impact_if_unremediated:
+      "Copying only the main file can omit committed WAL data, and removing sidecars can discard recent writes or corrupt the store.",
   },
 ];
 

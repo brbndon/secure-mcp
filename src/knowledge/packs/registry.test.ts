@@ -89,6 +89,7 @@ describe("recommendPackPlan", () => {
       hasSwiftFiles: true,
     });
     assert.ok(packs.includes("swift-ios"));
+    assert.ok(packs.includes("swift-storage"));
     assert.ok(!packs.includes("apple-desktop"));
     assert.ok(!packs.includes("web-next"));
   });

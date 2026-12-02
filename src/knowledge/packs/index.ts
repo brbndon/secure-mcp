@@ -9,6 +9,7 @@ export { corePack } from "./core.js";
 export { expoRnPack } from "./expo-rn.js";
 export { secretsPack } from "./secrets.js";
 export { swiftIosPack } from "./swift-ios.js";
+export { swiftStoragePack } from "./swift-storage.js";
 export { threatModelPack } from "./threat-model.js";
 export { webApiPack } from "./web-api.js";
 export { webNextPack } from "./web-next.js";

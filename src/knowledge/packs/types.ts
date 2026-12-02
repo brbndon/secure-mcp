@@ -16,6 +16,7 @@ export const PACK_IDS = [
   "web-api",
   "auth-web",
   "swift-ios",
+  "swift-storage",
   "apple-desktop",
   "expo-rn",
   "secrets",

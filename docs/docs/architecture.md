@@ -95,6 +95,7 @@ Agents should **not** load every stack checklist into context. Architecture retu
 | `web-api` | General API route/handler hardening |
 | `auth-web` | Cookies, CSRF, web session hardening |
 | `swift-ios` | Keychain, biometrics, ATS, WebView, deep links |
+| `swift-storage` | SQLite/GRDB, SwiftData, Core Data: SQL construction, WAL files, protection, backups, migrations, deletion |
 | `apple-desktop` | macOS entitlements, sandbox, XPC, desktop logging |
 | `expo-rn` | SecureStore, Expo config secrets, deep links, OTA |
 | `secrets` | Rotation, env hygiene, client-bundle exposure |

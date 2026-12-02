@@ -92,7 +92,7 @@ export const EVAL_FIXTURES: Record<string, EvalFixtureExpectation> = {
     forbidden_packs: ["web-next", "expo-rn"],
     clean_files: ["Sources/DemoApp/SafeBits.swift"],
     notes:
-      "Swift package with planted weaknesses (hardcoded password, pasteboard, print-log, keychain always-accessible, ATS cleartext). SafeBits.swift is a known-clean file that must not be cited.",
+      "Swift package with planted weaknesses (hardcoded password, pasteboard, print-log, keychain always-accessible, ATS cleartext, SQL interpolation, hardcoded database passphrase, disabled file protection). SafeBits.swift is a known-clean file that must not be cited.",
   },
   "rn-lib-no-expo": {
     stacks_include: ["typescript"],

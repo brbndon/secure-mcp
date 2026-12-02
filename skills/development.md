@@ -66,6 +66,7 @@ never overwrites conflicting non-owned entries or skills.
 | `web-api` | General API handlers |
 | `auth-web` | Cookies, CSRF, web auth |
 | `swift-ios` | iOS / SwiftUI |
+| `swift-storage` | SQLite / GRDB / SwiftData / Core Data local stores |
 | `apple-desktop` | macOS entitlements / desktop |
 | `expo-rn` | Expo / React Native |
 | `secrets` | Rotation, env, client-bundle |

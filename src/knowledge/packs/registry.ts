@@ -12,6 +12,7 @@ import { corePack } from "./core.js";
 import { expoRnPack } from "./expo-rn.js";
 import { secretsPack } from "./secrets.js";
 import { swiftIosPack } from "./swift-ios.js";
+import { swiftStoragePack } from "./swift-storage.js";
 import { threatModelPack } from "./threat-model.js";
 import { PACK_IDS, type KnowledgePack, type PackId, type PackItem } from "./types.js";
 import { webApiPack } from "./web-api.js";
@@ -24,6 +25,7 @@ const PACK_BY_ID: Record<PackId, KnowledgePack> = {
   "web-api": webApiPack,
   "auth-web": authWebPack,
   "swift-ios": swiftIosPack,
+  "swift-storage": swiftStoragePack,
   "apple-desktop": appleDesktopPack,
   "expo-rn": expoRnPack,
   secrets: secretsPack,
@@ -52,6 +54,7 @@ const PACK_PRIORITY: readonly PackId[] = [
   "web-api",
   "expo-rn",
   "swift-ios",
+  "swift-storage",
   "apple-desktop",
   "threat-model",
 ];
@@ -175,6 +178,7 @@ export function recommendPackPlan(
 
   if (hasSwift) {
     set.add("swift-ios");
+    set.add("swift-storage");
     if (hasMacOS) {
       set.add("apple-desktop");
     }

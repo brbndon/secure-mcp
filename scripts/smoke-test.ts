@@ -113,9 +113,12 @@ async function main(): Promise<void> {
       batches.every((b) => Array.isArray(b) && b.length <= 6),
       `pack_batches exceed max 6: ${JSON.stringify(batches)}`,
     );
+    // tiny-app also carries an ios/*.swift file, so Swift packs ride along; the
+    // Next recommendation itself must still fit one tool call.
+    const nextPacks = packs.filter((id) => !id.startsWith("swift-"));
     assert(
-      packs.length <= 6,
-      `tiny-app Next packs should fit one tool call (≤6), got ${packs.length}: ${packs.join(",")}`,
+      nextPacks.length <= 6,
+      `tiny-app Next packs should fit one tool call (≤6), got ${nextPacks.length}: ${nextPacks.join(",")}`,
     );
     const checklist = arch.checklist_seed;
     assert(Array.isArray(checklist), "Expected small checklist_seed");
