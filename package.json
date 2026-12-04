@@ -2,7 +2,7 @@
   "name": "@brdndon/secure-mcp",
   "version": "2.0.0",
   "mcpName": "io.github.brbndon/secure-mcp",
-  "description": "Local MCP server for structured, agent-first security audits of TypeScript/Next.js and Swift/SwiftUI codebases",
+  "description": "Local MCP server for defensive security audits of Swift/SwiftUI, Expo, and TypeScript/Next.js code",
   "type": "module",
   "packageManager": "pnpm@10.20.0",
   "main": "dist/index.js",
