@@ -1,7 +1,6 @@
 /**
- * Deterministic release identity check used by release:check and the manual
- * post-merge release workflow. Fails unless every metadata surface names the
- * same requested version.
+ * Deterministic version identity check used by release:check. Fails unless every
+ * metadata surface names the same requested version.
  *
  * Usage: node scripts/check-release-identity.mjs [2.0.0]
  */
