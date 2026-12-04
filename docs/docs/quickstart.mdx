@@ -1,18 +1,24 @@
 ---
 title: Quickstart
-description: Run secure-mcp 2.x from repository inventory through stack-aware checks, evidence verification, and a structured remediation report for an authorized code review.
+description: Run a secure-mcp security audit with the skill. Then, optionally, follow the staged MCP server workflow from inventory through evidence checks to a remediation report.
 sidebar:
   label: Quickstart
   order: 3
 ---
 
-> **Platform support:** Linux and macOS only. Windows is not supported.
+## Run an audit with the skill
 
-## Quickstart
+Link the skill as shown in [Installation](/docs/installation), restart your agent, and ask for an audit of the app by name:
 
-Install first: clone, then run the one-command bootstrap `./scripts/setup.sh`. It builds the server, prompts for the filesystem allowlist when it is unset, wires the skill and MCP server into pi, Cursor, and Codex, and verifies the result — then restart your agent. Prefer an allowlist parent that contains the repositories you review. The server requires MCP protocol `2026-07-28`. Grok Build TUI is unsupported until it negotiates that revision.
+```text
+Use the secure-mcp skill to audit this app's local storage and data privacy.
+```
 
-`npx -y @brdndon/secure-mcp@2` is the server-only fallback: it starts the published bin with `SECURE_MCP_ALLOWED_ROOTS` and does not install the skill. Use the checkout path for the full workflow.
+The skill starts from the app's own data and trust boundaries: where sensitive data is stored, what external input it accepts, what it exposes, and how it is protected. It reads the source and configuration itself. It reports confirmed findings, open questions, and dismissed candidates separately, and it does not fix anything unless you ask.
+
+## Optional: the staged MCP server workflow
+
+With the optional server installed, the skill can also call its tools for extra heuristic help. The server's requirements and setup are in [Installation](/docs/installation). The server requires MCP protocol `2026-07-28`. Grok Build TUI is unsupported until it negotiates that revision.
 
 The safest useful audit is staged. Each phase leaves a small artifact the next phase can use, so agents do not spend context on irrelevant checklists or jump from a regex hit to a confident claim.
 
@@ -37,7 +43,7 @@ The safest useful audit is staged. Each phase leaves a small artifact the next p
   </Step>
 </Steps>
 
-## A focused architecture call
+### A focused architecture call
 
 ```json
 {
@@ -50,8 +56,8 @@ The safest useful audit is staged. Each phase leaves a small artifact the next p
 
 Use `focus_paths` for a drill-down after the first repository-wide pass. Keep the initial `max_files` bounded; the server already applies depth, byte, and ignore-pattern caps.
 
-## The non-negotiable rule
+### The non-negotiable rule
 
 > Treat heuristic hits as candidates, not confirmed vulnerabilities. Read the cited code and verify the data flow before reporting impact.
 
-For the full sequence, intermediate artifacts, and defensive boundaries, read [Agent workflow](/docs/agent-workflow).
+This rule applies with or without the server. For the full sequence, intermediate artifacts, and defensive boundaries, read [Agent workflow](/docs/agent-workflow).

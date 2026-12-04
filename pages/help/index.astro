@@ -3,38 +3,38 @@ import LandingLayout from "../_home/LandingLayout.astro";
 import PageIntro from "../_home/components/PageIntro.astro";
 import { withBase } from "blume/components/islands/base-path.ts";
 
-const pageTitle = "Getting started — secure-mcp";
+const pageTitle = "Getting started: secure-mcp";
 const pageDescription =
-  "Install secure-mcp, authorize repository roots, connect it to your MCP client, and run a structured defensive code review.";
+  "Install the secure-mcp skill, start a security audit, and optionally install the MCP server for structured review tools.";
 
 const steps = [
   {
-    id: "clone-and-build-the-server",
+    id: "install-the-skill",
     number: "01",
-    title: "Clone and build the server",
-    body: "Clone and build require Linux or macOS, Git, Node.js 20+, pnpm 10, Bash, and Python 3. Windows is not supported. The checkout contains the server, installer, and master agent skill.",
-    code: "git clone https://github.com/brbndon/secure-mcp.git\ncd secure-mcp\npnpm install --frozen-lockfile\npnpm build",
+    title: "Install the skill",
+    body: "The skill is a single Markdown file, so it needs no build, Node.js, or MCP configuration. Run only the lines for the agent you use.",
+    code: "git clone https://github.com/brbndon/secure-mcp.git\ncd secure-mcp\n\n# Claude Code\nmkdir -p ~/.claude/skills\nln -s \"$PWD/.agents/skills/secure-mcp\" ~/.claude/skills/secure-mcp\n\n# Other agents that read ~/.agents/skills\nmkdir -p ~/.agents/skills\nln -s \"$PWD/.agents/skills/secure-mcp\" ~/.agents/skills/secure-mcp",
   },
   {
-    id: "authorize-and-install",
+    id: "start-an-audit",
     number: "02",
-    title: "Authorize and install",
-    body: "Allowlist the parent that contains the repositories you review. The installer wires the checkout and skill into pi, Cursor, and Codex and requires MCP protocol 2026-07-28. Grok is unsupported until it speaks that revision.",
-    code: "SECURE_MCP_ALLOWED_ROOTS=/abs/path/Code \\\n  ./scripts/install-agents.sh install",
+    title: "Start an audit",
+    body: "Restart the agent session, open the app you want reviewed, and ask for the skill by name. Use it for security and privacy audits, not routine feature work.",
+    code: "Use the secure-mcp skill to audit this app's local storage and data privacy.",
   },
   {
-    id: "verify-and-restart",
+    id: "add-the-optional-server",
     number: "03",
-    title: "Verify and restart",
-    body: "Check the installed skill, client configuration, allowlist, and server startup. Then restart agent sessions so they reload the integration.",
-    code: "./scripts/install-agents.sh check",
+    title: "Optional: add the MCP server",
+    body: "For structured tools, run the setup script from the checkout on Linux or macOS. It needs Git, Node.js 20+, pnpm 10, Bash, and Python 3, builds the server, asks for an allowlist of parent directories, and wires pi, Cursor, and Codex. It also removes a Claude Code skill link to this checkout, so re-create that link afterward.",
+    code: "SECURE_MCP_ALLOWED_ROOTS=/abs/path/Code \\\n  ./scripts/setup.sh",
   },
   {
-    id: "start-the-first-review",
+    id: "verify-the-server",
     number: "04",
-    title: "Start the first review",
-    body: "Ask the agent for an authorized defensive review of an allowlisted repository. It should inventory first and preserve coverage through the final report.",
-    code: "Review /abs/path/repositories/my-app with secure-mcp.\nKeep it read-only and remediation-focused.",
+    title: "Verify and restart",
+    body: "Check the client configuration, allowlist, and server startup, then restart agent sessions so they reload the integration. Skip this step if you did not install the server.",
+    code: "./scripts/install-agents.sh check",
   },
 ] as const;
 
@@ -42,17 +42,17 @@ const workflowPhases = [
   {
     phase: "Phase 1",
     title: "Inventory",
-    body: "secure_mcp_list_project_structure scopes the repository and reports stacks, paths, and coverage.",
+    body: "The skill scopes the repository and records stacks, paths, and coverage. With the server, secure_mcp_list_project_structure reports them.",
   },
   {
     phase: "Phase 2",
     title: "Architecture and guidance",
-    body: "secure_mcp_analyze_architecture detects stacks and recommends knowledge packs; secure_mcp_get_knowledge_pack loads them on demand.",
+    body: "The agent classifies stacks from evidence. With the server, secure_mcp_analyze_architecture recommends knowledge packs and secure_mcp_get_knowledge_pack loads them on demand.",
   },
   {
     phase: "Phase 3",
     title: "Category checks",
-    body: "Authentication, injection risks, and secrets reviews run in parallel, each returning structured candidates.",
+    body: "The skill checks authentication, injection, secrets, and local storage. With the server, the matching review tools return structured candidates.",
   },
   {
     phase: "Phase 4",
@@ -62,12 +62,12 @@ const workflowPhases = [
   {
     phase: "Phase 5",
     title: "Remediation report",
-    body: "When confirmed findings remain, secure_mcp_produce_findings dedupes, filters, and prioritizes them. Otherwise the agent writes a coverage-qualified no-findings narrative.",
+    body: "The agent writes confirmed findings into a prioritized report. With the server, secure_mcp_produce_findings dedupes, filters, and prioritizes them. With no confirmed findings, the report says what was covered.",
   },
   {
     phase: "Phase 6",
     title: "Handoff",
-    body: "Executive summary, fix plan, methodology limits, and a retest checklist — no exploit content anywhere.",
+    body: "Executive summary, fix plan, methodology limits, and a retest checklist. No exploit content.",
   },
 ] as const;
 ---
@@ -75,9 +75,9 @@ const workflowPhases = [
 <LandingLayout title={pageTitle} description={pageDescription} route="/help">
   <PageIntro
     eyebrow="Getting started"
-    title="Install once. Review in six phases."
+    title="Install the skill. Review in six phases."
     titleId="help-title"
-    lede="Everything from install to handoff — the commands are real, from the current v2 build."
+    lede="Start with the skill, which needs no build. The optional server comes after, with commands from the current v2 build."
     wide
   />
 
@@ -120,8 +120,9 @@ const workflowPhases = [
           Six phases, one mandate.
         </h2>
         <p class="lede">
-          The recommended sequence keeps scans bounded, guidance stack-aware,
-          and findings confirmed before they reach a human.
+          The sequence keeps scans bounded and findings confirmed before they
+          reach a person. The skill follows it by hand. With the server, the
+          tools named below handle the bounded steps.
         </p>
       </div>
 
@@ -153,8 +154,8 @@ const workflowPhases = [
         “Not observed” never means “not scanned”.
       </h2>
       <p class="lede">
-        Every bounded scan returns structured coverage: which paths were
-        included, ignored, excluded, or truncated — and why.
+        Every review should say which paths were included, ignored, excluded,
+        or truncated, and why. The server returns this as structured coverage data.
       </p>
       <div
         class="mt-8 rounded-[1.25rem] border border-line bg-surface p-6 shadow-soft md:p-7"
@@ -170,7 +171,7 @@ const workflowPhases = [
               aria-hidden="true"
             />
             <span class="text-muted">
-              <strong class="text-ink">No candidate found</strong> — every
+              <strong class="text-ink">No candidate found</strong>: every
               reviewed file was checked and nothing matched.
             </span>
           </li>
@@ -180,7 +181,7 @@ const workflowPhases = [
               aria-hidden="true"
             />
             <span class="text-muted">
-              <strong class="text-ink">Scan truncated</strong> — caps were hit
+              <strong class="text-ink">Scan truncated</strong>: caps were hit
               and the remaining scope was not reviewed.
             </span>
           </li>
@@ -190,14 +191,14 @@ const workflowPhases = [
               aria-hidden="true"
             />
             <span class="text-muted">
-              <strong class="text-ink">Candidate pending</strong> — heuristics
+              <strong class="text-ink">Candidate pending</strong>: heuristics
               stay candidates until the data flow is confirmed in code.
             </span>
           </li>
         </ul>
         <p class="mb-0 mt-5 text-[0.9375rem] leading-relaxed text-muted">
           An empty finding list is never presented as proof that a whole tree
-          was clean. That keeps the report trustworthy — and actionable.
+          was clean. That keeps the report trustworthy and actionable.
         </p>
       </div>
     </div>
@@ -222,7 +223,7 @@ const workflowPhases = [
         class="mt-8 rounded-[1.25rem] border border-line bg-surface p-6 shadow-soft md:p-7"
       >
         <h3 class="mt-0 mb-3 text-[0.9375rem] font-semibold tracking-[-0.01em] text-ink">
-          The server and its skills never do these
+          What a review never does
         </h3>
         <ul class="m-0 grid list-none gap-3 border-t border-line p-0 pt-5 text-[0.9375rem] text-muted">
           <li class="flex items-start gap-3">
@@ -252,7 +253,7 @@ const workflowPhases = [
               aria-hidden="true"
             />
             Execute target-project code, scripts, or binaries
-            <span class="text-faint">— review is read-only</span>
+            <span class="text-faint">(the skill runs existing checks only if you authorize it)</span>
           </li>
         </ul>
         <p class="mb-0 mt-5 text-[0.9375rem] leading-relaxed text-muted">
@@ -278,7 +279,7 @@ const workflowPhases = [
       <div class="mt-12 max-w-3xl border-t border-line">
         <details class="faq-item group border-b border-line" id="filesystem-allowlist">
           <summary class="flex min-h-[4.25rem] cursor-pointer items-center justify-between gap-6 py-4 text-left text-[1.0625rem] font-medium tracking-[-0.01em] text-ink">
-            <span>Why is a filesystem allowlist required?</span>
+            <span>Why does the server need a filesystem allowlist?</span>
             <span
               class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e8e8ed] text-base font-normal text-ink transition group-open:hidden"
               aria-hidden="true"
@@ -294,7 +295,7 @@ const workflowPhases = [
           </summary>
           <div class="max-w-2xl pb-6 pr-12 text-[1.025rem] leading-relaxed text-muted">
             <p class="m-0">
-              The allowlist prevents an agent prompt from turning a local MCP
+              The allowlist keeps an agent prompt from turning the optional MCP
               server into a general filesystem reader. Set <code class="rounded bg-[#e8e8ed] px-1.5 py-0.5 font-mono text-[0.85em] text-ink">SECURE_MCP_ALLOWED_ROOTS</code>
               to the narrowest parent directories that contain repositories
               you intend to review.
@@ -346,7 +347,7 @@ const workflowPhases = [
           </summary>
           <div class="max-w-2xl pb-6 pr-12 text-[1.025rem] leading-relaxed text-muted">
             <p class="m-0">
-              Yes — stack packs and tool coverage evolve on a roadmap. Open a
+              Yes. Stack packs and tool coverage evolve on a roadmap. Open a
               GitHub feature request with the stack or surface you need and
               where it fits in the defensive audit workflow.
             </p>
@@ -373,7 +374,7 @@ const workflowPhases = [
             <p class="m-0">
               Provide a minimal reproducible local fixture, the tool and input
               shape, and the structured coverage report. No live credentials,
-              sensitive source, or exploit code — keep reports focused on
+              sensitive source, or exploit code. Keep reports focused on
               containment, read-only behavior, and misleading audit results.
             </p>
           </div>
@@ -397,9 +398,10 @@ const workflowPhases = [
           </summary>
           <div class="max-w-2xl pb-6 pr-12 text-[1.025rem] leading-relaxed text-muted">
             <p class="m-0">
-              Current focus: TypeScript and Next.js (App Router, Server Actions,
-              middleware) and Swift and SwiftUI, with Expo and React Native
-              detection. More surfaces are planned.
+              Swift and SwiftUI first, then Expo and React Native, then
+              TypeScript and Next.js (App Router, Server Actions, middleware).
+              The skill targets local-first iOS, macOS, and Expo apps. More
+              surfaces are planned.
             </p>
           </div>
         </details>

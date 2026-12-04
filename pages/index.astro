@@ -19,9 +19,9 @@ import remediationReport from "./_home/captures/05-report.md?raw";
 // Deployment base ("/" on Vercel, "/secure-mcp/" on GitHub Pages).
 const base = import.meta.env.BASE_URL;
 
-const pageTitle = "secure-mcp — Defensive security review for coding agents";
+const pageTitle = "secure-mcp: security audit skill for coding agents";
 const pageDescription =
-  "secure-mcp is a local MCP server that helps coding agents inventory repositories, classify weaknesses, and produce remediation-focused findings — read-only, over stdio, on your machine.";
+  "secure-mcp is a security audit skill for coding agents, focused on local-first Swift apps. An optional local MCP server adds read-only tools for inventory, guidance, and structured findings.";
 
 const screens = [
   {
@@ -30,9 +30,9 @@ const screens = [
     header: "secure_mcp_list_project_structure",
     headerKind: "tool" as const,
     label:
-      "pi session expanded tool result: real inventory output from a bounded scan of the fixture repository — stacks, file counts, sample paths, and coverage",
+      "Optional MCP server, pi session expanded tool result. Real inventory output from a bounded scan of the fixture repository: stacks, file counts, sample paths, and coverage",
     title: "Inventory",
-    caption: "A bounded scan: stacks, paths, caps — and exactly what was covered.",
+    caption: "A bounded scan: stacks, paths, caps, and exactly what was covered.",
   },
   {
     src: knowledgePack,
@@ -40,9 +40,9 @@ const screens = [
     header: "secure_mcp_get_knowledge_pack",
     headerKind: "tool" as const,
     label:
-      "pi session expanded tool result: real knowledge-pack output — five stack-aware packs loaded as eight checklist items with remediation",
+      "Optional MCP server, pi session expanded tool result. Real knowledge-pack output: five stack-aware packs loaded as eight checklist items with remediation",
     title: "Guidance",
-    caption: "Stack-aware checklists on demand — five packs, eight items, fixes included.",
+    caption: "Stack-aware checklists on demand: five packs, eight items, fixes included.",
   },
   {
     src: secretsFindings,
@@ -50,9 +50,9 @@ const screens = [
     header: "secure_mcp_review_secrets",
     headerKind: "tool" as const,
     label:
-      "pi session expanded tool result: real secrets review — structured findings with severity, confidence, redacted evidence, and remediation",
+      "Optional MCP server, pi session expanded tool result. Real secrets review: structured findings with severity, confidence, redacted evidence, and remediation",
     title: "Findings",
-    caption: "A structured finding — severity, confidence, redacted evidence, remediation.",
+    caption: "A structured finding: severity, confidence, redacted evidence, remediation.",
   },
   {
     src: remediationReport,
@@ -60,9 +60,9 @@ const screens = [
     header: "secure_mcp_produce_findings",
     headerKind: "tool" as const,
     label:
-      "pi session expanded tool result: real remediation report — severity summary plus each finding's classification, evidence, and verification",
+      "Optional MCP server, pi session expanded tool result. Real remediation report: severity summary plus each finding's classification, evidence, and verification",
     title: "Report",
-    caption: "The final remediation report — priorities first, verification with every fix.",
+    caption: "The final remediation report: priorities first, verification with every fix.",
   },
 ] as const;
 
@@ -70,27 +70,27 @@ const benefits = [
   {
     kicker: "Bounded",
     title: "Reviews that stay in scope",
-    body: "File, depth, and size caps with structured coverage — scans are finite, and what was not covered is said out loud.",
+    body: "The server applies file, depth, and size caps and returns structured coverage. The skill asks for a scope note, so what was not covered is said out loud.",
   },
   {
     kicker: "Stack-aware",
     title: "Guidance for your actual stack",
-    body: "Knowledge packs for TypeScript, Next.js, Swift, and Expo load only what the detected stack needs — never a generic checklist dump.",
+    body: "Swift and SwiftUI first, then Expo and React Native, then TypeScript and Next.js. The server loads only the knowledge packs the detected stack needs.",
   },
   {
     kicker: "Structured",
     title: "Findings built to act on",
-    body: "Every finding carries evidence, severity and confidence, category and CWE, remediation, residual risk, and a verification step.",
+    body: "Each confirmed finding has redacted evidence, severity and confidence, remediation, and a verification step. The server adds CWE and stable instance IDs.",
   },
   {
     kicker: "Honest",
     title: "Coverage you can trust",
-    body: "“Not observed” never means “not scanned”: coverage records reviewed, ignored, excluded, and truncated scope, and candidates stay unconfirmed until proven.",
+    body: "“Not observed” never means “not scanned”. Coverage records reviewed, ignored, excluded, and truncated scope, and candidates stay unconfirmed until proven.",
   },
   {
     kicker: "Portable",
-    title: "Works in every agent",
-    body: "A plain stdio MCP server — the same tools connect to Claude, Codex, Cursor, pi, and any MCP client.",
+    title: "Works with the agents you use",
+    body: "The skill is one Markdown file. The optional server is plain stdio MCP, which connects to Claude, Codex, Cursor, pi, and other MCP clients.",
   },
   {
     kicker: "Remediation-first",
@@ -122,43 +122,44 @@ const communityPaths = [
 
 const clarityPoints = [
   "Severity and confidence on every finding",
-  "CWE classification with stable instance IDs",
+  "CWE classification and stable instance IDs (server)",
   "Evidence redacted where sensitive",
   "Remediation with a verification step",
 ] as const;
 
 const openSourcePoints = [
-  "Nine tools in one server: inventory, architecture, packs, guidance, and category reviews",
-  "Stack-aware knowledge packs for TypeScript, Next.js, Swift, and Expo",
+  "The security audit skill: one Markdown file, no build or server needed",
+  "Optional MCP server with 12 tools: inventory, architecture, packs, guidance, and category reviews",
+  "Stack-aware packs for Swift, Expo / React Native, and TypeScript / Next.js",
   "Structured findings with remediation and verification steps",
-  "Linux/macOS only — Windows unsupported",
-  "Runs locally — read-only, no network, no telemetry",
+  "Server: Linux and macOS only. Windows is not supported.",
+  "Server runs locally: read-only, no network, no telemetry",
 ] as const;
 
 const faqs = [
   {
     q: "What is secure-mcp?",
-    a: "A local MCP server that gives coding agents a structured, defensive toolkit for code review: bounded inventory, stack-aware guidance, category checks, and a final remediation report — all over stdio, on your machine.",
+    a: "A security audit skill for coding agents, focused on Swift apps. The skill guides a defensive review. The optional local MCP server adds read-only tools for bounded inventory, stack-aware guidance, category checks, and a remediation report over stdio.",
   },
   {
     q: "Does it run my code?",
-    a: "No. Every tool is read-only: files under the project root are read within size and count caps, and project code, build scripts, and binaries are never executed.",
+    a: "No. The server never executes project code, build scripts, or binaries. Its tools are read-only and read files under the project root within size and count caps. The skill limits the agent to inspection and runs existing checks only when you authorize them. Without the server, nothing in this repository enforces that.",
   },
   {
     q: "Does my code leave my machine?",
-    a: "No. secure-mcp is a local process with no network calls. Logs go to stderr only, stdout stays reserved for MCP messages, and filesystem tools are limited to explicitly allowed roots.",
+    a: "Not through the server. It makes no network calls and runs as a local process: logs go to stderr only, stdout is reserved for MCP messages, and filesystem tools are limited to explicitly allowed roots. The skill runs inside your coding agent, so the code it reads is handled under that agent's data policy.",
   },
   {
     q: "Which stacks does it support?",
-    a: "Current focus: TypeScript and Next.js (App Router, Server Actions, middleware) and Swift and SwiftUI, with Expo and React Native detection. More surfaces are planned.",
+    a: "Swift and SwiftUI first, then Expo and React Native, then TypeScript and Next.js (App Router, Server Actions, middleware). The skill targets local-first iOS, macOS, and Expo apps. More surfaces are planned.",
   },
   {
     q: "Which platforms are supported?",
-    a: "Linux and macOS only. Windows is not supported.",
+    a: "The server runs on Linux and macOS only. Windows is not supported. The skill is a Markdown file, so the platform limit applies to the server.",
   },
   {
     q: "Is this an offensive tool?",
-    a: "No. It is remediation-focused by mandate: findings recommend rotation, hardening, and verification — never exploit guidance or attack code.",
+    a: "No. It is remediation-focused by mandate: findings recommend rotation, hardening, and verification, never exploit guidance or attack code.",
   },
 ] as const;
 ---
@@ -170,14 +171,14 @@ const faqs = [
       aria-labelledby="hero-title"
     >
       <div class="relative z-10 max-w-xl md:py-10 lg:py-14">
-        <p class="eyebrow">Defensive security review for coding agents</p>
+        <p class="eyebrow">Security audit skill for coding agents</p>
         <h1 id="hero-title" class="display-title mb-6">
           Find the weaknesses.<br />Fix the right ones.
         </h1>
         <p class="lede text-[1.125rem] md:text-[1.1875rem]">
-          secure-mcp inventories your repository, detects its stack, and turns
-          likely weaknesses into structured, remediation-focused findings —
-          without ever executing your code.
+          secure-mcp is a security audit skill for coding agents, focused on
+          local-first Swift apps: storage, backups, imports, permissions, and
+          data exposure. An optional local MCP server adds read-only tools.
         </p>
 
         <div class="mt-9 flex w-full max-w-md flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center">
@@ -201,7 +202,7 @@ const faqs = [
           </a>
         </div>
         <p class="microcopy">
-          Open source under Apache-2.0. Local by design, with no telemetry.
+          Open source under Apache-2.0. No telemetry in this repository.
         </p>
       </div>
 
@@ -224,12 +225,13 @@ const faqs = [
       <div class="max-w-2xl">
         <p class="eyebrow">See it in action</p>
         <h2 id="screens-title" class="section-title mb-5">
-          One server, four honest outputs.
+          The optional server, four real outputs.
         </h2>
         <p class="lede">
-          Real tool output from a live audit of the bundled fixture app, shown
-          the way it appears when pi expands a secure-mcp tool call — inventory,
-          guidance, findings, and the final report.
+          Real output from the optional MCP server, captured on the bundled
+          fixture app and shown the way it appears when pi expands a tool call:
+          inventory, guidance, findings, and the final report. The skill alone
+          does not produce these results.
         </p>
       </div>
 
@@ -276,11 +278,11 @@ const faqs = [
         <div class="max-w-2xl">
           <p class="eyebrow">What you get</p>
           <h2 id="benefits-title" class="section-title mb-5">
-            Everything a serious review needs, in one local server.
+            A repeatable review, with an optional server behind it.
           </h2>
           <p class="lede">
-            Built for the practical moments — scoping the work, guiding the
-            agent, and handing a fix plan to a human.
+            Built for scoping the work, guiding the agent, and handing a fix
+            plan to a person.
           </p>
         </div>
 
@@ -321,8 +323,8 @@ const faqs = [
           Structured underneath. Actionable on top.
         </h2>
         <p class="lede">
-          Every finding carries the fields a developer needs to act — and the
-          honesty to say what is not yet proven.
+          Every finding carries the fields a developer needs to act, and it says
+          what is not yet proven.
         </p>
         <ul class="mt-8 grid list-none gap-3.5 p-0">
           {
@@ -413,7 +415,7 @@ const faqs = [
           </span>
         </div>
         <p class="mt-2 mb-0 text-[0.9375rem] text-muted">
-          All nine tools, stack-aware packs, and remediation reports.
+          The skill, plus an optional server with 12 tools and stack-aware packs.
         </p>
         <ul class="mt-6 grid list-none gap-3 border-t border-line p-0 pt-6 text-[0.9375rem] text-ink">
           {
@@ -445,8 +447,8 @@ const faqs = [
           Common questions, straight answers.
         </h2>
         <p class="lede">
-          Short answers about what the server does — and what it deliberately
-          does not do.
+          Short answers about the skill and the optional server, including what
+          they do not do.
         </p>
       </div>
 
@@ -502,17 +504,17 @@ const faqs = [
         class="grid items-center gap-10 rounded-[1.5rem] bg-night px-8 py-12 text-on-night sm:px-10 md:grid-cols-[1fr_auto] md:gap-14 md:px-16 md:py-16"
       >
         <div>
-          <p class="eyebrow !text-[#a1a1a6]">Local by default</p>
+          <p class="eyebrow !text-[#a1a1a6]">The optional server</p>
           <h2
             id="final-title"
             class="section-title mb-4 max-w-xl text-on-night"
           >
-            Your code never leaves your machine.
+            The server makes no network calls.
           </h2>
           <p class="m-0 max-w-xl text-[1.0625rem] leading-relaxed text-[#a1a1a6]">
-            secure-mcp runs entirely on your machine: read-only tools, stdio
-            transport, no network, no telemetry — and findings that tell you
-            what to fix and how to verify it.
+            The server runs entirely on your machine: read-only tools, stdio
+            transport, no network calls, and no telemetry. The skill runs inside
+            your coding agent, so its data handling follows that agent.
           </p>
         </div>
         <div class="flex flex-col items-start gap-2 md:items-end">

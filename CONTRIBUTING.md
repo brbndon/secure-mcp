@@ -5,7 +5,7 @@ Thanks for helping improve defensive, agent-first code review. Contributions of 
 ## Before you start
 
 - Use [GitHub Issues](https://github.com/brbndon/secure-mcp/issues) for reproducible bugs and focused feature proposals.
-- Report product vulnerabilities privately via [GitHub Security Advisories](https://github.com/brbndon/secure-mcp/security/advisories/new) ([SECURITY.md](SECURITY.md))—not public issues.
+- Report product vulnerabilities privately via [GitHub Security Advisories](https://github.com/brbndon/secure-mcp/security/advisories/new) ([SECURITY.md](SECURITY.md)), not public issues.
 - Do not post live credentials, private source, or sensitive audit output in public issues.
 - Keep all work defensive and remediation-focused. Exploit generation, live-target interaction, credential use, and offensive bypass guidance are out of scope.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -13,7 +13,7 @@ Thanks for helping improve defensive, agent-first code review. Contributions of 
 
 ## Development setup
 
-Requirements are Linux or macOS, Node.js 20 or newer, and pnpm 10. Windows is not supported.
+Requirements are Linux or macOS, Node.js 20 or newer, and pnpm 10. Windows is not supported. Building the documentation site also needs Node.js 22.19 or newer.
 
 ```bash
 git clone https://github.com/brbndon/secure-mcp.git
@@ -59,7 +59,7 @@ Run the full server suite:
 pnpm verify
 ```
 
-For documentation changes, also run:
+For documentation changes, also run (Node.js 22.19 or newer):
 
 ```bash
 pnpm docs:build
@@ -67,7 +67,7 @@ pnpm docs:check
 pnpm docs:validate
 ```
 
-Before proposing a package or release change, run the complete release gate:
+Before proposing a package change, run the full local verification:
 
 ```bash
 pnpm release:check
@@ -75,7 +75,7 @@ pnpm release:check
 
 ## Pull requests
 
-This repository does not run automated CI on pull requests; releases are gated separately. Therefore every pull request **must** include the relevant local verification output — at minimum `pnpm verify` for code changes (or the targeted test command for focused changes), and `pnpm docs:build && pnpm docs:check && pnpm docs:validate` for documentation changes. Paste the passing output into the PR description.
+This repository does not run automated CI on pull requests, so verification is local. Every pull request **must** include the relevant local verification output: at minimum `pnpm verify` for code changes (or the targeted test command for focused changes), and `pnpm docs:build && pnpm docs:check && pnpm docs:validate` for documentation changes. Paste the passing output into the PR description.
 
 A pull request should also explain what changed, why it changed, security or compatibility impact, and how it was verified. Keep commits reviewable and respond to review feedback with follow-up commits when practical.
 

@@ -1,18 +1,45 @@
 ---
 title: Installation
-description: Clone and build secure-mcp 2.x, authorize repository roots, and install the strict MCP v2 stdio server and agent workflow for pi, Cursor, or OpenAI Codex.
+description: Install the secure-mcp audit skill from a git checkout. Then, optionally, build the strict MCP v2 stdio server and wire it into pi, Cursor, or OpenAI Codex.
 sidebar:
   label: Installation
   order: 2
 ---
 
+## Install the skill
+
+The skill is a single Markdown file. It needs no build, Node.js, MCP client configuration, or filesystem allowlist. Clone the repository and link the skill folder into your agent's skills directory:
+
+```bash
+git clone https://github.com/brbndon/secure-mcp.git
+cd secure-mcp
+
+# Claude Code
+mkdir -p ~/.claude/skills
+ln -s "$PWD/.agents/skills/secure-mcp" ~/.claude/skills/secure-mcp
+
+# Agents that read ~/.agents/skills
+mkdir -p ~/.agents/skills
+ln -s "$PWD/.agents/skills/secure-mcp" ~/.agents/skills/secure-mcp
+```
+
+Run only the lines for the agent you use. For another agent, link or copy the `secure-mcp` skill folder into its skills directory. A link picks up changes when you pull; a copy has to be updated by hand.
+
+Restart the agent session, open the app you want reviewed, and ask for it by name:
+
+```text
+Use the secure-mcp skill to audit this app's local storage and data privacy.
+```
+
+The skill is meant for security and privacy audits. It stays out of routine feature work, ordinary debugging, and isolated fixes unless you ask for an audit or name it.
+
+## Optional: MCP server
+
+The MCP server is a local stdio process that speaks protocol revision `2026-07-28` only. It gives agents read-only tools that the skill can use for extra heuristic assistance. You do not need it to run an audit.
+
 > **Platform support:** Linux and macOS only. Windows is not supported.
 
-## Installation
-
-`secure-mcp` runs as a local subprocess over stdio and speaks MCP protocol revision `2026-07-28` only. The client launches the built entrypoint, passes a filesystem allowlist in the environment, and exchanges MCP messages over stdin/stdout.
-
-## Requirements
+### Requirements
 
 - Git
 - Node.js 20 or newer
@@ -21,19 +48,17 @@ sidebar:
 - One or more existing absolute directories containing repositories you may review
 - An MCP client that supports protocol revision `2026-07-28`
 
-## Clone, build, and install in one command
+### Build and install in one command
 
-The checkout is the primary distribution channel: it contains the server, installer, master agent skill, fixtures, source, and documentation. The one-command bootstrap installs dependencies, builds the server, prompts for the filesystem allowlist when it is unset, then wires the skill and MCP server into pi, Cursor, and OpenAI Codex and verifies the result:
+The checkout contains the server, installer, master agent skill, fixtures, source, and documentation. The one-command bootstrap installs dependencies, builds the server, and prompts for the filesystem allowlist when it is unset. It then wires the skill and MCP server into pi, Cursor, and OpenAI Codex, and verifies the result. It also removes a `~/.claude/skills/secure-mcp` link that points at this checkout, so re-create that link afterward if you use Claude Code:
 
 ```bash
-git clone https://github.com/brbndon/secure-mcp.git
-cd secure-mcp
 ./scripts/setup.sh
 ```
 
-To skip the prompt, pass the allowlist explicitly: `SECURE_MCP_ALLOWED_ROOTS=/absolute/path/to/Code ./scripts/setup.sh`. Prefer a parent directory that contains the Swift and web checkouts you review.
+Run it from the checkout you cloned above. To skip the prompt, pass the allowlist explicitly: `SECURE_MCP_ALLOWED_ROOTS=/absolute/path/to/Code ./scripts/setup.sh`. Prefer a parent directory that contains the Swift and web checkouts you review.
 
-### What the bootstrap runs (the manual path)
+#### What the bootstrap runs (the manual path)
 
 ```bash
 pnpm install --frozen-lockfile
@@ -47,9 +72,9 @@ Filesystem tools fail closed unless `SECURE_MCP_ALLOWED_ROOTS` names one or more
 
 `check` verifies installation. `add-root /absolute/path` appends another existing directory to an existing install. `uninstall` removes only entries owned by secure-mcp.
 
-Grok Build TUI is unsupported until it negotiates MCP `2026-07-28`. It currently requests `2025-11-25`; do not add it to client config. See [Client compatibility](/docs/clients).
+Grok Build TUI is unsupported until it negotiates MCP `2026-07-28`. It currently requests `2025-11-25`, so do not add it to client config. See [Client compatibility](/docs/clients).
 
-## Manual client configuration
+### Manual client configuration
 
 If you do not use the installer, point any stdio MCP client that supports protocol `2026-07-28` at the built entrypoint and pass the allowlist:
 
@@ -69,21 +94,6 @@ If you do not use the installer, point any stdio MCP client that supports protoc
 
 The `project_root` supplied to a tool must be visible to the machine running the server, fall under an allowed root, and is safest as an absolute path. See [Client compatibility](/docs/clients) for per-client shapes, including VS Code / GitHub Copilot's top-level `servers` key.
 
-:::note
-The npm package `@brdndon/secure-mcp` is server-only and does not include the agent skill or installer. Prefer the checkout path for the complete workflow.
-:::
-
-## Server-only npm fallback
-
-After publication, users who only need the stdio server can target the v2 artifact explicitly:
-
-```bash
-export SECURE_MCP_ALLOWED_ROOTS=/absolute/path/to/repositories
-npx -y @brdndon/secure-mcp@2
-```
-
-The npm tarball contains only the compiled server and public project documents (`dist/`, README, LICENSE, NOTICE, CHANGELOG). It does not include the agent skill, installer, fixtures, source, `examples/`, or `server.json` registry metadata. Copy the skill from a checkout (or `examples/agents-md-snippet.md`) yourself if you used `npx`.
-
 :::tip
 Run `pnpm smoke` after building to confirm the server starts, negotiates protocol `2026-07-28`, lists its tools, and can analyze the included fixture without executing it.
 :::
@@ -96,4 +106,8 @@ pnpm test
 pnpm verify
 ```
 
-`pnpm dev` runs the MCP server through `tsx`; it is a stdio process, so logs belong on stderr and the terminal may look quiet while the client is connected.
+`pnpm dev` runs the MCP server through `tsx`. It is a stdio process, so logs belong on stderr and the terminal may look quiet while the client is connected.
+
+## npm
+
+The package `@brdndon/secure-mcp` is no longer published to npm. Version 2.0.0 (August 2026) remains on npm but receives no updates, and it does not include later changes, such as the Swift storage pack and findings paging. The git checkout is the only maintained way to get the project.

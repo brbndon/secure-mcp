@@ -2,7 +2,7 @@
 
 ## Mandate (non-negotiable)
 
-**Defensive security audit only — remediation focused.** Identify potential
+**Defensive security audit only, remediation focused.** Identify potential
 weaknesses in owned or in-scope code, classify (CWE / severity / confidence),
 and recommend concrete remediation and verification. No exploit/PoC code, no
 offensive bypass guidance, no using discovered credentials against systems.
@@ -12,7 +12,7 @@ offensive bypass guidance, no using discovered credentials against systems.
 The single source of truth for the multi-phase orchestration is the master
 skill at `.agents/skills/secure-mcp/SKILL.md`. Read and follow it exactly:
 scope and evidence rules, SQLite and local-storage checks, optional tool use,
-and confirmation/handoff all live there. This file is only a pointer — do not
+and confirmation/handoff all live there. This file is only a pointer, so do not
 re-derive a second playbook here.
 
 ## Tool map

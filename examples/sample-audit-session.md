@@ -4,9 +4,9 @@ Illustrative transcript of an agent using secure-mcp for **remediation-focused**
 
 ## Mandate reminder
 
-Identify potential weaknesses → classify → recommend remediation. **No exploit or PoC attack code.**
+Identify potential weaknesses, classify them, and recommend remediation. **No exploit or PoC attack code.**
 
-## Phase 1 — Inventory
+## Phase 1: Inventory
 
 **Tool:** `secure_mcp_list_project_structure`
 
@@ -20,11 +20,11 @@ Identify potential weaknesses → classify → recommend remediation. **No explo
 
 **Artifact:** stacks `common, typescript, nextjs`; paths under `app/`, `lib/auth.ts`, `middleware.ts`.
 
-## Phase 2 — Architecture, packs & remediation threat model
+## Phase 2: Architecture, packs, and remediation threat model
 
 **Tools:** `secure_mcp_analyze_architecture`, `secure_mcp_get_knowledge_pack`, optional `secure_mcp_build_remediation_threat_model`
 
-Architecture returns `recommended_packs` and `pack_batches` (e.g. one batch in priority order: `core`, `secrets`, `web-next`, `auth-web`, `web-api`) — not a large checklist dump. Load batch 0 first (max 6 pack ids per call). Default summary fair-samples items across packs so Next/auth/api guidance is not starved by core/secrets.
+Architecture returns `recommended_packs` and `pack_batches` (e.g. one batch in priority order: `core`, `secrets`, `web-next`, `auth-web`, `web-api`), not a large checklist dump. Load batch 0 first (max 6 pack ids per call). Default summary fair-samples items across packs so Next/auth/api guidance is not starved by core/secrets.
 
 ```json
 {
@@ -47,7 +47,7 @@ Threat model (optional):
 
 **Artifact:** trust boundaries (browser ↔ Server Actions ↔ DB); pack checklist seeds; recommended controls for middleware defense-in-depth and input validation.
 
-## Phase 3 — Category analysis
+## Phase 3: Category analysis
 
 - `secure_mcp_check_authentication`
 - `secure_mcp_analyze_injection_risks`
@@ -72,7 +72,7 @@ Example secrets finding (schema abridged):
 }
 ```
 
-## Phase 4 — Confirmation
+## Phase 4: Confirmation
 
 Agent opens `app/actions/billing.ts`, confirms missing ownership check, authors:
 
@@ -95,7 +95,7 @@ Agent opens `app/actions/billing.ts`, confirms missing ownership check, authors:
 }
 ```
 
-## Phase 5 — Produce remediation report
+## Phase 5: Produce remediation report
 
 **Tool:** `secure_mcp_produce_findings`
 
@@ -111,7 +111,7 @@ Agent opens `app/actions/billing.ts`, confirms missing ownership check, authors:
 }
 ```
 
-## Phase 6 — Human report
+## Phase 6: Human report
 
 1. Executive summary (risk score, counts)
 2. Critical/high findings with **remediation** and verification

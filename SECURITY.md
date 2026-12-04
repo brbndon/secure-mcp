@@ -4,8 +4,9 @@
 
 | Version | Supported |
 | --- | --- |
-| 2.x | ✅ |
-| 1.x | ❌ historical, unsupported |
+| 2.x, from the `main` branch of this repository | Yes |
+| 2.0.0 on npm | No. It gets no updates. |
+| 1.x | No, historical |
 
 ## Reporting a vulnerability
 

@@ -7,7 +7,7 @@ const base = import.meta.env.BASE_URL;
 
 const pageTitle = "Privacy policy — secure-mcp";
 const pageDescription =
-  "secure-mcp runs locally: read-only tools, no network, no telemetry. What this site and the server collect, and what they never do.";
+  "The secure-mcp server runs locally: read-only tools, no network, no telemetry. What this site and the server collect, and what they never do.";
 ---
 
 <LandingLayout title={pageTitle} description={pageDescription} route="/privacy">
@@ -15,7 +15,7 @@ const pageDescription =
     eyebrow="Privacy"
     title="Local by design."
     titleId="privacy-title"
-    lede="secure-mcp is a local process. This page states what the site and the server do with your information — and what they deliberately never do."
+    lede="The secure-mcp skill is a Markdown file, and the optional server is a local process. This page states what the site and the server do with your information, and what they deliberately never do."
   />
 
   <LegalProse>
@@ -45,9 +45,10 @@ const pageDescription =
     <h2>Code you review</h2>
     <p>
       Files under the requested project root are read within documented size,
-      count, and depth caps. Project code is never executed, never modified,
-      and never transmitted anywhere. Secret-like evidence is redacted before
-      findings are returned, and review output should still be handled
+      count, and depth caps. The server never executes, modifies, or transmits
+      project code. When the skill runs in your coding agent, the code the agent
+      reads follows that agent's data policy. The server redacts secret-like evidence
+      before returning findings, and review output should still be handled
       carefully — it describes weaknesses in your own codebase.
     </p>
 

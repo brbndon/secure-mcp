@@ -8,7 +8,7 @@ const base = process.env.BLUME_BASE_PATH ?? (repo && !repo.endsWith(".github.io"
 
 export default defineConfig({
   title: "secure-mcp",
-  description: "Defensive, agent-first security audits over the Model Context Protocol.",
+  description: "Security audit skill for coding agents, with an optional MCP server.",
   logo: {
     // Terminal Window Severity is the repository and site mark.
     image: {

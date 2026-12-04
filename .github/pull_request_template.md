@@ -4,7 +4,7 @@ Describe the focused change and the user or contributor problem it solves.
 
 ## Security and compatibility
 
-Describe effects on trust boundaries, filesystem access, redaction, output safety, data handling, and existing MCP contracts. Write “None” when no material effect exists.
+Describe effects on trust boundaries, filesystem access, redaction, output safety, data handling, and existing MCP contracts. Write "None" when no material effect exists.
 
 ## Verification
 

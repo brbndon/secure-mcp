@@ -10,9 +10,9 @@ sidebar:
 secure-mcp server in memory against the committed fixtures and checks two
 properties that keep the product honest:
 
-- **Recall floor** — a planted weakness in a fixture must surface as a candidate
+- **Recall floor**: a planted weakness in a fixture must surface as a candidate
   finding in the expected detector family and category.
-- **Precision smoke** — a known-clean or differently-stacked fixture must not
+- **Precision smoke**: a known-clean or differently-stacked fixture must not
   spam cross-stack detector families, recommend the wrong knowledge packs, or
   cite clean files as findings.
 

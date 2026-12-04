@@ -1,6 +1,6 @@
 ---
 title: Docs hosting
-description: Build this Blume site — landing page and docs — for Vercel, Cloudflare Pages, Cloudflare Workers, or another static host.
+description: Build this Blume site, with its landing page and docs, for Vercel, Cloudflare Pages, Cloudflare Workers, or another static host.
 sidebar:
   label: Docs hosting
   order: 6
@@ -11,6 +11,8 @@ sidebar:
 The site is a single Blume build: the marketing pages live in `pages/` (custom .astro routes served at `/`, `/help`, `/support`, `/privacy`, `/terms`) and the documentation lives under `/docs/*` (content in `docs/docs/`). Build and validate it locally before publishing through your chosen static host; this repository does not run an automatic docs workflow.
 
 ## Local build
+
+Building the docs site needs Node.js 22.19 or newer. The MCP server itself still supports Node.js 20 or newer.
 
 ```bash
 pnpm docs:build

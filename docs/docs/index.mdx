@@ -1,31 +1,34 @@
 ---
 title: secure-mcp
-description: "Defensive, agent-first security audits over strict MCP v2 (2026-07-28): scope repositories, route stack-aware guidance, and produce structured remediation findings."
+description: "A security and data privacy audit skill for coding agents, focused on Swift apps, with an optional strict MCP v2 server for read-only heuristic assistance."
 sidebar:
   label: Start here
   order: 1
 ---
 
-<Badge variant="success">read-only by design</Badge> <Badge variant="accent">stdio transport</Badge>
+<Badge variant="accent">Swift first</Badge> <Badge variant="success">Skill file</Badge>
 
-## Security review that agents can carry forward
+## A security audit skill for coding agents
 
-`secure-mcp` gives coding agents a small, structured toolkit for defensive code review. It inventories a repository, detects its stack, loads only the knowledge packs it needs, and turns likely weaknesses into remediation-ready findings. Version 2.x requires MCP protocol revision `2026-07-28`; legacy 2025-era handshakes are rejected.
+secure-mcp is a security and data privacy audit skill for coding agents, focused on Swift and SwiftUI. It targets local-first iOS, macOS, and Expo / React Native apps, with particular attention to SQLite and local storage, backups, imports, permissions, and data exposure. The skill is one Markdown file. It needs no build, no Node.js, and no client configuration.
 
-The server is intentionally local. It reads files under an approved `project_root`, never executes the target project, and keeps stdout reserved for MCP JSON-RPC.
+The repository also includes an optional local MCP server. The server gives agents read-only heuristic tools for the same kind of review, plus TypeScript / Next.js support. The maintainer uses only the skill, so you do not need the server to run an audit.
 
 <CardGroup cols={2}>
-  <Card title="Clone and install" href="/docs/installation" icon="rocket">
-    Clone, build, and install the server plus agent workflow for pi, Cursor, and Codex, or connect another strict v2 stdio client.
+  <Card title="Install the skill" href="/docs/installation" icon="rocket">
+    Clone the repository and link one folder into your agent's skills directory.
+  </Card>
+  <Card title="Run an audit" href="/docs/quickstart" icon="workflow">
+    Ask your agent for an audit by name, and see how the optional server's staged workflow fits in.
+  </Card>
+  <Card title="Optional: MCP server" href="/docs/installation" icon="plug">
+    Build the server from a checkout and connect a strict v2 stdio client.
   </Card>
   <Card title="Client compatibility" href="/docs/clients" icon="plug">
-    Verified configuration shapes for Codex, Cursor, Claude Desktop, Claude Code, VS Code / Copilot, pi, and generic stdio clients.
+    Configuration shapes for Codex, Cursor, Claude Desktop, Claude Code, VS Code / Copilot, pi, and generic stdio clients.
   </Card>
-  <Card title="Run the audit workflow" href="/docs/quickstart" icon="workflow">
-    Follow the multi-phase sequence from inventory to confirmed findings and a human-facing remediation plan.
-  </Card>
-  <Card title="Explore the tool surface" href="/docs/tools" icon="scan-search">
-    See what each tool reads, returns, and contributes to the final report.
+  <Card title="Server tools" href="/docs/tools" icon="scan-search">
+    What each tool of the optional server reads and returns.
   </Card>
   <Card title="Host these docs" href="/docs/hosting" icon="github">
     Build and verify the Blume site locally, then publish it through a separate Vercel, Cloudflare Pages, or Workers configuration.
@@ -36,19 +39,19 @@ The server is intentionally local. It reads files under an approved `project_roo
 
 <Columns cols={3}>
   <Column>
-    ### Scope first
+    ### Start from the data
 
-    Start with project structure and architecture so scans stay bounded and stack-aware.
+    Map the app's sensitive data, storage, and trust boundaries before looking at individual files.
   </Column>
   <Column>
-    ### Remediate clearly
+    ### Report clearly
 
-    Every finding carries evidence, classification, impact, remediation, residual risk, and verification.
+    Keep confirmed findings, open questions, and dismissed candidates separate. An audit covers inspection, not fixes.
   </Column>
   <Column>
     ### Verify before reporting
 
-    Heuristics are candidates. Agents confirm data flow before treating a signal as a finding.
+    Heuristic hits are candidates. Confirm the data flow in source before you call something a finding.
   </Column>
 </Columns>
 
@@ -60,11 +63,13 @@ This project is for authorized defensive review only. It does not generate explo
 
 | Surface | Coverage |
 | --- | --- |
-| Web | TypeScript, Next.js App Router, API handlers, cookies, CSRF, and `NEXT_PUBLIC_` exposure |
 | Apple platforms | Swift, SwiftUI, Keychain, ATS, WebView bridges, deep links, and macOS controls |
 | React Native | Expo config, SecureStore, OTA boundaries, deep links, and token storage |
+| Web | TypeScript, Next.js App Router, API handlers, cookies, CSRF, and `NEXT_PUBLIC_` exposure |
 | Cross-cutting | Authentication, injection risks, secrets, threat modeling, and report rollup |
 
+The optional server's detectors and knowledge packs cover the same surfaces. Without the server, nothing in this repository enforces read-only access, path limits, or redaction. Those depend on the agent following the skill and on the permissions you give it.
+
 <Card title="Read the design notes" href="/docs/architecture" icon="book-open">
-  Understand the process boundaries, filesystem policy, progressive knowledge packs, and extension points.
+  Understand the server's process boundaries, filesystem policy, progressive knowledge packs, and extension points.
 </Card>

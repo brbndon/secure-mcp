@@ -1,27 +1,26 @@
 # AGENTS.md snippet for secure-mcp consumer repos
 
-Two install paths — do not confuse them:
+Two parts. The first is the one to use:
 
-| Path | What you get | Command |
+| Part | What you get | How |
 | --- | --- | --- |
-| **Full workflow (recommended)** | Server, agent skill, installer, fixtures | `git clone` then `./scripts/setup.sh` |
-| **Server-only npm** | The `2.0.0` stdio bin only. **Does not install the skill.** | `SECURE_MCP_ALLOWED_ROOTS=/abs/path npx -y @brdndon/secure-mcp@2` |
+| **Agent skill (primary)** | The `secure-mcp` audit workflow | Clone the repository and link `.agents/skills/secure-mcp` into your agent's skills directory |
+| **MCP server (optional)** | The `secure_mcp_*` tools | `git clone` then `./scripts/setup.sh` from the checkout |
 
-The npm tarball is the published MCP server. Copy this snippet (or the skill from a checkout) yourself if you used `npx`. The installer never writes `~/.grok`. The server speaks MCP `2026-07-28` only.
+The skill works without the server. The server adds heuristic detectors and knowledge packs, and it enforces read-only access and redaction for its own tool calls. It speaks MCP `2026-07-28` only.
 
-Copy the block below into a repository's `AGENTS.md` (or `CLAUDE.md`) to tell
-coding agents that defensive security review is available through secure-mcp.
-The checkout installer already configures the client; this snippet only records
-the allowlist and the review contract inside the repository itself. Do not paste
-secrets or live credentials here.
+Copy the block below into a repository's `AGENTS.md` (or `CLAUDE.md`) so coding
+agents know that defensive security review is available through secure-mcp.
+This snippet records only the review contract inside the repository. It does not
+configure a client. Do not paste secrets or live credentials here.
 
 ````markdown
 ## Security review
 
-Use the `secure-mcp` skill (checkout install) or the live `secure_mcp_*` tools
-(server-only `npx`) for authorized, defensive, remediation-focused review of
-this repository. Pass this repository's absolute path as `project_root` under
-`SECURE_MCP_ALLOWED_ROOTS`. Do not review paths outside the allowlist.
+Use the `secure-mcp` skill for authorized, defensive, remediation-focused review
+of this repository only. If the `secure_mcp_*` tools are available, use them too,
+passing this repository's absolute path as `project_root`. Never broaden
+`SECURE_MCP_ALLOWED_ROOTS` to run a scan.
 
 Real tool names: `secure_mcp_list_project_structure`,
 `secure_mcp_analyze_architecture`, `secure_mcp_get_knowledge_pack`,
@@ -39,10 +38,10 @@ Real tool names: `secure_mcp_list_project_structure`,
   (max 50). It scopes inventory, architecture, and category tools. It is
   not a substitute for changing `project_root` in a monorepo.
 - `coverage.not_observed_means`:
-  - `no_candidate_in_files_reviewed` — no candidate in the files that were
+  - `no_candidate_in_files_reviewed`: no candidate in the files that were
     opened. Not a clean-repo certificate.
-  - `scope_was_truncated_or_partial` — follow up before claiming coverage.
-  - `inventory_only_contents_not_reviewed` — path metadata only; contents
+  - `scope_was_truncated_or_partial`: follow up before claiming coverage.
+  - `inventory_only_contents_not_reviewed`: path metadata only; contents
     were not opened.
 - Confirm open findings with `disposition: "reportable"` or `"deferred"`
   before `secure_mcp_produce_findings`. Persist `disposition_ledger` and

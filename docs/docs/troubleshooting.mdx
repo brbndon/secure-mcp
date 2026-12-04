@@ -1,10 +1,12 @@
 ---
 title: Troubleshooting
-description: Diagnose secure-mcp 2.x startup and connection problems — protocol rejections, allowlist failures, runtime versions, and unsupported platforms.
+description: Diagnose startup and connection problems with the optional secure-mcp 2.x MCP server, including protocol rejections, allowlist failures, runtime versions, and unsupported platforms.
 sidebar:
   label: Troubleshooting
   order: 11
 ---
+
+This page covers the optional MCP server. The audit skill has no connection, allowlist, or protocol to troubleshoot.
 
 ## The client fails to connect with an unsupported-protocol-version error
 
@@ -18,7 +20,7 @@ compatibility fallback by design.
    (see [Client compatibility](/docs/clients) for per-client status).
 2. Update or switch clients; do not downgrade the server.
 3. Grok Build TUI currently requests `2025-11-25` and is unsupported until it
-   negotiates v2 — do not add it to client config.
+   negotiates v2, so do not add it to client config.
 
 ## Filesystem tools reject every `project_root`
 
@@ -33,7 +35,7 @@ existing `SECURE_MCP_ALLOWED_ROOTS`.
 3. Pass an absolute `project_root` that resolves under one of those roots;
    symlink and path-traversal escapes are rejected.
 4. A warning like `SECURE_MCP_ALLOWED_ROOTS is not configured` at startup means
-   the process started without any roots — fix the env wiring above.
+   the process started without any roots. Fix the env wiring above.
 5. Append another parent later with
    `./scripts/install-agents.sh add-root /absolute/path`, then restart agent
    sessions.
@@ -64,5 +66,5 @@ SECURE_MCP_ALLOWED_ROOTS=/absolute/path/to/repositories node dist/index.js
 ```
 
 Still stuck? [Open an issue](https://github.com/brbndon/secure-mcp/issues)
-with your client, OS, Node version, and stderr output — never live
+with your client, OS, Node version, and stderr output, never live
 credentials or private source.

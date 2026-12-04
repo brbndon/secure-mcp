@@ -8,7 +8,7 @@ sidebar:
 
 ## Tools
 
-Every tool is read-only, idempotent, and scoped to defensive review. Category tools return candidate findings; `secure_mcp_produce_findings` turns confirmed items into a concise report.
+These tools belong to the optional MCP server. The audit skill does not need them. Every tool is read-only, idempotent, and scoped to defensive review. Category tools return candidate findings; `secure_mcp_produce_findings` turns confirmed items into a concise report.
 
 | Tool | Use it for |
 | --- | --- |
@@ -58,4 +58,4 @@ Before calling the report tool, each finding should include:
 5. `residual_risk`
 6. `verification_suggestion`
 
-The contract is intentionally stable: agents can pass findings between phases without converting prose into a new shape each time. See [Tool design](/docs/tool-design) for registration patterns and response envelopes.
+The contract stays stable, so agents can pass findings between phases without converting prose into a new shape each time. See [Tool design](/docs/tool-design) for registration patterns and response envelopes.

@@ -1,25 +1,25 @@
 ---
 title: Agent workflow
-description: How a coding agent should use secure-mcp for defensive, remediation-focused secure code review — a human summary of the master skill.
+description: How a coding agent should use the optional secure-mcp server for defensive, remediation-focused secure code review, as a human summary of the master skill.
 sidebar:
   label: Agent workflow
   order: 9
 ---
 
-How a coding agent should use `secure-mcp` for **defensive, remediation-focused**
-secure code review.
+How a coding agent should use the optional `secure-mcp` server for **defensive,
+remediation-focused** secure code review.
 
 ## Mandate
 
-**Defensive security audit only — remediation focused.** Help the team
+**Defensive security audit only, remediation focused.** Help the team
 **identify potential weaknesses**, **classify** them (CWE / severity /
 confidence), and **recommend concrete remediation** and verification. No exploit
 generation, no bypass guidance, no using discovered secrets.
 
 ## The orchestration lives in one place
 
-The review workflow — scope and evidence, SQLite and local-storage checks,
-other local trust boundaries, optional tool use, and confirmation/handoff — is
+The review workflow (scope and evidence, SQLite and local-storage checks,
+other local trust boundaries, optional tool use, and confirmation/handoff) is
 the master skill at `.agents/skills/secure-mcp/SKILL.md`. That file is the
 single source of truth; this page is a human-readable summary, not a second
 playbook. The skill targets local-first iOS, macOS, and Expo/React Native apps;
@@ -66,8 +66,8 @@ and `detail=summary` (fair sampling across packs). Use `full` or a higher
 - **No false certainty.** Never claim "the app is secure"; state the review
   boundary and remaining uncertainty, and end with actionable remediation.
 
-Tools stay independently useful if the user asks about one category (for
-example secrets only) — still stay defensive and remediation-oriented.
+Tools stay independently useful when the user asks about one category, for
+example secrets only. Stay defensive and remediation-oriented in that case too.
 
 ## Scoped diff reviews
 
@@ -75,7 +75,7 @@ example secrets only) — still stay defensive and remediation-oriented.
 changed paths with host-agent git (`git diff --name-only`), filter build
 artifacts and lockfiles, map the rest to relative prefixes under
 `project_root`, and re-run architecture so surfaces, `authz_graph`, and gaps
-match the PR surface. Respect `max_files` and coverage truncation — do not
+match the PR surface. Respect `max_files` and coverage truncation. Do not
 claim full-repo coverage from a focused pass.
 
 Treat `coverage.not_observed_means` as authoritative:

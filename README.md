@@ -1,6 +1,5 @@
 # secure-mcp
 
-[![npm](https://img.shields.io/npm/v/@brdndon/secure-mcp.svg)](https://www.npmjs.com/package/@brdndon/secure-mcp)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 secure-mcp is a security audit skill for coding agents, focused on Swift apps. It guides an agent through a defensive review of local-first iOS, macOS, and Expo / React Native apps, and the repository also includes an optional local MCP server.
@@ -132,7 +131,7 @@ Findings can also include stable traceability fields such as `rule_family`, `roo
 
 ### Install the server
 
-To run the server, use a git checkout. That is what ships the **agent skill**, the **installer**, fixtures, source, and documentation. npm only provides the server binary as a last resort (see [Server-only via npm](#server-only-via-npm) below).
+To run the server, use a git checkout. The checkout is the only maintained way to get the project. It ships the agent skill, the installer, fixtures, source, and documentation. npm publishing has ended (see [npm package](#npm-package) below).
 
 ```bash
 git clone https://github.com/brbndon/secure-mcp.git
@@ -247,15 +246,15 @@ See the hosted [client compatibility page](https://mcp.branalytic.com/docs/clien
 
 #### First scan
 
-After install, ask your agent to run a defensive review of an allowlisted repo (or follow the skill at `.agents/skills/secure-mcp/SKILL.md` from a **checkout** — npm does not ship the skill). A typical tool sequence:
+After install, ask your agent to run a defensive review of an allowlisted repo, or follow the skill at `.agents/skills/secure-mcp/SKILL.md` in the checkout. A typical tool sequence:
 
-1. `secure_mcp_list_project_structure` — inventory and coverage
-2. `secure_mcp_analyze_architecture` — stacks, trust boundaries, `authz_graph`, `pack_batches`
-3. `secure_mcp_review_secrets` — secret-safe first win: a committed credential surfaces as a `secrets.secret-patterns` candidate with redacted evidence (the bundled tiny-app fixture always yields one — use it to verify your install)
-4. `secure_mcp_get_knowledge_pack` — first batch at summary detail
+1. `secure_mcp_list_project_structure`: inventory and coverage
+2. `secure_mcp_analyze_architecture`: stacks, trust boundaries, `authz_graph`, `pack_batches`
+3. `secure_mcp_review_secrets`: secret-safe first win: a committed credential surfaces as a `secrets.secret-patterns` candidate with redacted evidence (the bundled tiny-app fixture always yields one, so use it to verify your install)
+4. `secure_mcp_get_knowledge_pack`: first batch at summary detail
 5. Auth, injection, and threat-model tools as applicable
 6. Confirm candidate flows in source; do not generate exploit content
-7. `secure_mcp_produce_findings` — pass `disposition_baseline` on later runs; remediation-focused report
+7. `secure_mcp_produce_findings`: pass `disposition_baseline` on later runs; remediation-focused report
 
 Long reviews intentionally carry small intermediate artifacts between phases. See the [agent workflow](docs/docs/agent-workflow.md) and [security auditor skill](skills/security-auditor.md).
 
@@ -273,42 +272,9 @@ export SECURE_MCP_ALLOWED_ROOTS=/Users/alice/Code
 ./scripts/install-agents.sh add-root /Users/alice/Work
 ```
 
-### Server-only via npm (last resort)
+### npm package
 
-Use the published package only when you need the **stdio server process** and will supply your own agent skill/workflow. It does **not** install the skill, installer, fixtures, or `examples/agents-md-snippet.md`. Copy the skill from a checkout (or the snippet in this repository) yourself. The checkout path above is the supported way to get the full workflow.
-
-The npm tarball intentionally contains only the compiled server and public project documents (`dist/`, README, LICENSE, NOTICE, CHANGELOG). It does not include `.agents/`, `scripts/`, `fixtures/`, source, or `server.json` registry metadata.
-
-After publication, start the 2.0.0 bin with an explicit allowlist. The process speaks MCP `2026-07-28` only:
-
-```bash
-export SECURE_MCP_ALLOWED_ROOTS=/absolute/path/to/repositories
-
-# One-shot
-npx -y @brdndon/secure-mcp@2
-
-# Or install the bin
-npm install -g @brdndon/secure-mcp@2
-secure-mcp
-```
-
-Example client config (server only):
-
-```json
-{
-  "mcpServers": {
-    "secure-mcp": {
-      "command": "npx",
-      "args": ["-y", "@brdndon/secure-mcp@2"],
-      "env": {
-        "SECURE_MCP_ALLOWED_ROOTS": "/absolute/path/to/repositories"
-      }
-    }
-  }
-}
-```
-
-Alternatives: `"command": "secure-mcp"` after a global install, or `"command": "node"` with `"args": ["/absolute/path/to/node_modules/@brdndon/secure-mcp/dist/index.js"]`.
+npm publishing has ended. `@brdndon/secure-mcp@2.0.0`, published in August 2026, is still on npm, but it gets no updates and does not include later changes, such as the `swift-storage` pack and findings paging. Use the checkout instead. To update it, run `git pull`, `pnpm install --frozen-lockfile`, and `pnpm build`. See [RELEASING.md](RELEASING.md).
 
 ### MCP protocol
 
@@ -362,9 +328,9 @@ src/
 .agents/skills/     # installable secure-mcp agent skill
 docs/docs/          # architecture, workflow, and usage documentation
 examples/           # sample remediation-focused session
-scripts/            # installers, smoke test, and package/CI utilities
+scripts/            # installers, smoke test, and package checks
 fixtures/           # intentionally vulnerable and stack-detection test apps
-server.json         # MCP Registry metadata (repo-only, not published to npm)
+server.json         # MCP Registry metadata (no new registry publications)
 ```
 
 ## Documentation
@@ -383,7 +349,7 @@ server.json         # MCP Registry metadata (repo-only, not published to npm)
 - [Changelog](CHANGELOG.md)
 - [Release process](RELEASING.md)
 
-The Blume-powered documentation site can be verified locally with:
+The Blume-powered documentation site can be verified locally with these commands, which need Node.js 22.19 or newer:
 
 ```bash
 pnpm docs:build
@@ -399,7 +365,7 @@ These notes describe the MCP server, except where they mention authorized use an
 - The server does not execute target code or make network requests.
 - Logs go to stderr only; stdout is reserved for MCP JSON-RPC.
 - Secret-like evidence is redacted before it crosses the MCP boundary, but audit output should still be handled carefully.
-- Coverage distinguishes “no candidate in files reviewed” from a partial or truncated scan.
+- Coverage distinguishes "no candidate in files reviewed" from a partial or truncated scan.
 - Use the project only for authorized defensive review of codebases you own or are engaged to harden.
 
 **Product vulnerabilities:** report privately via
