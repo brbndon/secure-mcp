@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Scan the custom pages: automatic detection misses them, so their theme
+   utilities (bg-night, bg-surface, border-line) would not be generated. */
+@source "../../";
 
 /*
   Design tokens — monochrome, light-first, Apple-inspired.
