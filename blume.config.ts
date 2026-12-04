@@ -36,7 +36,7 @@ export default defineConfig({
     // so point the tab at the docs section. The site title links home.
     tabs: [{ label: "Docs", path: "/docs" }],
   },
-  ai: {
+  agents: {
     llmsTxt: true,
   },
   seo: {
@@ -54,8 +54,8 @@ export default defineConfig({
         },
       }
     : {}),
+  // A plain object is a static build; host adapters come from "blume/deploy".
   deployment: {
-    output: "static",
     ...(base ? { base } : {}),
     ...(site ? { site } : {}),
   },
